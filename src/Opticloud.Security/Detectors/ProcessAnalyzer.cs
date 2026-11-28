@@ -68,12 +68,15 @@ public sealed class ProcessAnalyzer(LocationClassifier loc, Func<string, Signatu
                 if (findings.Count > 0)
                 {
                     var severe = findings.Any(f => f.Severe) || findings.Count >= 2;
+                    var origin = Origin(p, byPid);
                     alerts.Add(Make(p, "proc.powershell", severe ? AlertLevel.Urgente : AlertLevel.Revisar,
                         $"PowerShell sospechoso ({string.Join(", ", findings.Select(f => f.Kind))})",
-                        string.Join(". ", findings.Select(f => f.Explanation)), $"PID {p.Pid}, lanzado por {ParentName(p, byPid)}",
+                        string.Join(". ", findings.Select(f => f.Explanation)), $"PID {p.Pid}, lanzado por {ParentName(p, byPid)} (origen: {Path.GetFileName(origin)})",
                         severe ? FalsePositive.Baja : FalsePositive.Media,
                         "Si no lo lanzaste tú ni un programa que conoces, analiza el padre con Defender y no reinicies hasta revisarlo.",
-                        findings.First().Mitre));
+                        findings.First().Mitre,
+                        // Patrón, no PID: "Es mío" sobre esta alerta silencia el mismo origen con el mismo tipo de hallazgo, nada más.
+                        dedupPattern: $"{origin}|{string.Join(",", findings.Select(f => f.Kind).Distinct().Order())}"));
                 }
             }
 
@@ -84,7 +87,8 @@ public sealed class ProcessAnalyzer(LocationClassifier loc, Func<string, Signatu
                 alerts.Add(Make(p, "proc.parent-child", AlertLevel.Urgente, $"{parent.Name} lanzó {p.Name}",
                     $"{parent.Name} (PID {parent.Pid}) abrió {p.Name}: {Trim(p.CommandLine)}",
                     "Un documento o un navegador casi nunca necesita abrir una consola. Es la forma típica en que un adjunto o una descarga maliciosa se ejecuta.",
-                    FalsePositive.Baja, "Cierra el documento o la pestaña que abriste justo antes y analiza ese archivo con Defender.", Mitre.MaliciousFile));
+                    FalsePositive.Baja, "Cierra el documento o la pestaña que abriste justo antes y analiza ese archivo con Defender.", Mitre.MaliciousFile,
+                    dedupPattern: parent.Path ?? parent.Name));
 
             // 4) Firma y ubicación.
             if (p.Path != null && File.Exists(p.Path))
@@ -155,11 +159,30 @@ public sealed class ProcessAnalyzer(LocationClassifier loc, Func<string, Signatu
         return d[a.Length, b.Length];
     }
 
-    private static Alert Make(ProcInfo p, string det, AlertLevel lvl, string title, string what, string why, FalsePositive fp, string rec, MitreRef? mitre, SignatureInfo? sig = null) =>
+    private static Alert Make(ProcInfo p, string det, AlertLevel lvl, string title, string what, string why, FalsePositive fp, string rec, MitreRef? mitre,
+        SignatureInfo? sig = null, string? dedupPattern = null) =>
         new(det, lvl, title, what, p.Path ?? p.Name, why, fp, rec, mitre,
             $"pid={p.Pid} ppid={p.ParentPid} name={p.Name} path={p.Path} cmd={Trim(p.CommandLine, 300)} sig={sig?.Status}/{sig?.Signer}",
-            $"{det}|{(p.Path ?? p.Name).ToLowerInvariant()}|{(det == "proc.powershell" || det == "proc.parent-child" ? p.Pid.ToString() : "")}",
+            $"{det}|{(p.Path ?? p.Name)}|{dedupPattern}".ToLowerInvariant(),
             p.Path, sig?.Signer);
+
+    /// <summary>
+    /// Primer ancestro que no es una consola (cmd/powershell/conhost...): quién originó realmente la cadena.
+    /// claude.exe → cmd.exe → powershell.exe tiene origen claude.exe.
+    /// </summary>
+    private static string Origin(ProcInfo p, Dictionary<int, ProcInfo> byPid)
+    {
+        var cur = p;
+        for (int i = 0; i < 6; i++)
+        {
+            var parent = ValidParent(cur, byPid);
+            if (parent == null) return "desconocido";
+            if (!ShellChildren.Contains(parent.Name) && !parent.Name.Equals("conhost.exe", StringComparison.OrdinalIgnoreCase))
+                return parent.Path ?? parent.Name;
+            cur = parent;
+        }
+        return "desconocido";
+    }
 
     private static string Trim(string? s, int n = 160) => s == null ? "" : s.Length > n ? s[..n] + "…" : s;
 }

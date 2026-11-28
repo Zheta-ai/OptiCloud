@@ -1,0 +1,29 @@
+<UserControl x:Class="Opticloud.UI.Views.SearchView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="Búsqueda" Style="{StaticResource H1}"/>
+            <TextBox x:Name="Query" FontSize="16" Padding="8" TextChanged="Changed"/>
+            <TextBlock x:Name="Status" Style="{StaticResource Dim}" Margin="0,6,0,8"
+                       Text="Filtros: ext:pdf · tipo:audio|video|imagen|doc|zip|exe|reaper|carpeta · en:Universidad · #etiqueta · &quot;frase exacta&quot;"/>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+            <Button Content="Abrir" Click="Open"/>
+            <Button Content="Abrir ubicación" Click="Reveal"/>
+            <TextBox x:Name="TagBox" Width="160" Margin="12,0,8,0" VerticalContentAlignment="Center"/>
+            <Button Content="Agregar etiqueta" Click="AddTag"/>
+            <Button Content="Quitar etiqueta" Click="RemoveTag"/>
+        </StackPanel>
+        <ListView x:Name="Results" MouseDoubleClick="Open">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Nombre" Width="320" DisplayMemberBinding="{Binding Name}"/>
+                    <GridViewColumn Header="Carpeta" Width="440" DisplayMemberBinding="{Binding Folder}"/>
+                    <GridViewColumn Header="Modificado" Width="120" DisplayMemberBinding="{Binding Mod}"/>
+                    <GridViewColumn Header="Antes estaba en" Width="300" DisplayMemberBinding="{Binding Prev}"/>
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </DockPanel>
+</UserControl>

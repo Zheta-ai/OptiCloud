@@ -81,6 +81,33 @@ public class SecurityTests
     }
 
     [Fact]
+    public void Es_mio_sobre_powershell_silencia_el_mismo_origen_aunque_cambie_el_pid()
+    {
+        var claude = @"C:\Users\x\AppData\Local\claude\claude.exe";
+        var cmd = @"C:\Windows\System32\cmd.exe";
+        var ps = @"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe";
+        List<ProcInfo> Chain(int basePid) =>
+        [
+            P(100, 1, "claude.exe", claude, createdMin: 0),
+            P(basePid, 100, "cmd.exe", cmd, "cmd /c powershell ...", createdMin: 1),
+            P(basePid + 1, basePid, "powershell.exe", ps, "powershell -NoProfile -Command \"Invoke-Expression -Command $x\"", createdMin: 2),
+        ];
+        var first = new ProcessAnalyzer(new LocationClassifier(@"C:\Users\x"), FakeVerify([]), new TrustList([])).Evaluate(Chain(200), Chain(200), out _)
+            .Single(a => a.DetectorId == "proc.powershell" && a.Where == ps);
+        var trust = new TrustList([new TrustEntry("dedup", first.DedupKey, TrustScope.Todo, "Es mío")]);
+        var later = new ProcessAnalyzer(new LocationClassifier(@"C:\Users\x"), FakeVerify([]), trust).Evaluate(Chain(900), Chain(900), out _);
+        Assert.DoesNotContain(later, a => a.DetectorId == "proc.powershell" && a.Where == ps); // otro PID, mismo origen: silenciado
+
+        // Pero el mismo comando lanzado desde Word NO queda silenciado.
+        var word = new List<ProcInfo>
+        {
+            P(300, 1, "WINWORD.EXE", @"C:\Program Files\Office\WINWORD.EXE", createdMin: 0),
+            P(301, 300, "powershell.exe", ps, "powershell -NoProfile -Command \"Invoke-Expression -Command $x\"", createdMin: 1),
+        };
+        Assert.Contains(new ProcessAnalyzer(new LocationClassifier(@"C:\Users\x"), FakeVerify([]), trust).Evaluate(word, word, out _), a => a.DetectorId == "proc.powershell");
+    }
+
+    [Fact]
     public void Pid_reutilizado_no_cuenta_como_padre()
     {
         var pa = new ProcessAnalyzer(new LocationClassifier(@"C:\Users\x"), FakeVerify([]), new TrustList([]));

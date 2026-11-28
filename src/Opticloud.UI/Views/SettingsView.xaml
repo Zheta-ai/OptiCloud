@@ -1,0 +1,86 @@
+<UserControl x:Class="Opticloud.UI.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="980" HorizontalAlignment="Left">
+            <TextBlock Text="Ajustes" Style="{StaticResource H1}"/>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Arranque automático" Style="{StaticResource H2}"/>
+                    <TextBlock x:Name="AutoStatus" Style="{StaticResource Dim}" Margin="0,0,0,8"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="AutoOn" Content="Activar" Click="AutoEnable"/>
+                        <Button x:Name="AutoOff" Content="Desactivar" Click="AutoDisable"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="260"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="General" Style="{StaticResource H2}" Grid.ColumnSpan="2"/>
+                    <TextBlock Grid.Row="1" Text="Atajo del buscador" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Margin="0,4">
+                        <TextBox x:Name="Hotkey" Width="200"/>
+                        <TextBlock Style="{StaticResource Dim}" Margin="10,0" VerticalAlignment="Center" Text="Ctrl+Alt+Espacio está ocupado en tu PC. Libres: Ctrl+Alt+F, Ctrl+Shift+Space, Win+Alt+Space."/>
+                    </StackPanel>
+                    <TextBlock Grid.Row="2" Text="Modo aprendizaje (MITRE)" VerticalAlignment="Center"/>
+                    <CheckBox Grid.Row="2" Grid.Column="1" x:Name="Learning" Margin="0,4"/>
+                    <TextBlock Grid.Row="3" Text="Resumen semanal" VerticalAlignment="Center"/>
+                    <CheckBox Grid.Row="3" Grid.Column="1" x:Name="Weekly" Margin="0,4"/>
+                    <TextBlock Grid.Row="4" Text="Días en cuarentena" VerticalAlignment="Center"/>
+                    <TextBox Grid.Row="4" Grid.Column="1" x:Name="QDays" Width="80" HorizontalAlignment="Left" Margin="0,4"/>
+                    <TextBlock Grid.Row="5" Text="Usar la Papelera en vez de cuarentena" VerticalAlignment="Center"/>
+                    <CheckBox Grid.Row="5" Grid.Column="1" x:Name="UseBin" Margin="0,4"/>
+                    <TextBlock Grid.Row="6" Text="Destino de audios sueltos" VerticalAlignment="Center"/>
+                    <TextBox Grid.Row="6" Grid.Column="1" x:Name="AudioDest" Margin="0,4"/>
+                    <TextBlock Grid.Row="7" Text="Semestre actual (carpeta)" VerticalAlignment="Center"/>
+                    <TextBox Grid.Row="7" Grid.Column="1" x:Name="Semester" Margin="0,4"/>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Carpetas vigiladas (una por línea)" Style="{StaticResource H2}"/>
+                    <TextBox x:Name="Watched" AcceptsReturn="True" Height="150" VerticalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas"/>
+                    <TextBlock Text="Procesos que activan el modo silencio (uno por línea)" Style="{StaticResource H2}" Margin="0,12,0,6"/>
+                    <TextBox x:Name="QuietProcs" AcceptsReturn="True" Height="90" VerticalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas"/>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <Button Content="Guardar" FontWeight="SemiBold" Click="Save"/>
+                <Button Content="Abrir config.toml" Click="OpenConfig"/>
+                <Button Content="Abrir carpeta de datos" Click="OpenData"/>
+                <TextBlock x:Name="SaveStatus" Style="{StaticResource Dim}" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Lista de confianza" Style="{StaticResource H2}"/>
+                    <TextBlock Style="{StaticResource Dim}" Margin="0,0,0,8"
+                               Text="Firmantes, rutas, hashes (útil para plugins VST sin firma) y alertas marcadas como &quot;Es mío&quot;. Confiar en un firmante nunca silencia disfraces de procesos del sistema ni PowerShell ofuscado."/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button Content="Confiar en un archivo (por hash)…" Click="TrustFile"/>
+                        <Button Content="Quitar seleccionada" Click="RemoveTrust"/>
+                    </StackPanel>
+                    <ListView x:Name="Trust" Height="260">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Tipo" Width="80" DisplayMemberBinding="{Binding Kind}"/>
+                                <GridViewColumn Header="Alcance" Width="100" DisplayMemberBinding="{Binding Scope}"/>
+                                <GridViewColumn Header="Valor" Width="420" DisplayMemberBinding="{Binding Value}"/>
+                                <GridViewColumn Header="Nota" Width="300" DisplayMemberBinding="{Binding Note}"/>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

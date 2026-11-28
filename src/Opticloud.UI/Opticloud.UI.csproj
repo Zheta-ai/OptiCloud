@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Opticloud.UI</AssemblyName>
+    <ApplicationIcon>..\..\assets\opticloud.ico</ApplicationIcon>
+    <Product>Opticloud</Product>
+    <SatelliteResourceLanguages>es</SatelliteResourceLanguages>
+    <!-- ThemeMode (Fluent oscuro de WPF) todavía se marca como experimental. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\assets\opticloud.ico" Link="opticloud.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Opticloud.Core\Opticloud.Core.csproj" />
+    <ProjectReference Include="..\Opticloud.Security\Opticloud.Security.csproj" />
+  </ItemGroup>
+
+</Project>

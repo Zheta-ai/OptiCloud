@@ -39,10 +39,12 @@ internal static class Program
         using var mutex = new Mutex(true, @"Local\Opticloud.Agent", out var first);
         if (!first) return 0;
 
+        Directory.CreateDirectory(dataDir);
+        if (!File.Exists(configPath))
+            File.WriteAllText(configPath, "# Configuración de Opticloud. Se puede editar desde Ajustes o a mano.\n" + ConfigLoader.Serialize(new OpticloudConfig()));
         var cfg = ConfigLoader.Load(configPath);
         ApplicationConfiguration.Initialize();
-        using var ctx = new AgentContext(dataDir, cfg.Config, selfTest);
-        if (cfg.Error != null) File.AppendAllText(Path.Combine(dataDir, "agent.log"), cfg.Error + Environment.NewLine);
+        using var ctx = new AgentContext(dataDir, configPath, cfg.Config, cfg.Error, selfTest);
         Application.Run(ctx);
         return 0;
     }

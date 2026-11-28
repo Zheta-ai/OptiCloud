@@ -125,6 +125,56 @@ public sealed class SecurityStore
         return true;
     }
 
+    public sealed record StoredAlert(long Id, DateTime CreatedUtc, AlertLevel Level, string Detector, string Title, string Body, string Dedup, string? Subject, string Status);
+
+    /// <summary>Alertas guardadas. Estados: "nueva", "revisada", "ignorada" (Es mío).</summary>
+    public List<StoredAlert> ListAlerts(int limit = 300, bool includeHandled = true)
+    {
+        using var cmd = _db.Command($"SELECT id,created,level,detector,title,body,dedup,subject,status FROM sec_alerts {(includeHandled ? "" : "WHERE status='nueva'")} ORDER BY id DESC LIMIT $l");
+        cmd.Parameters.AddWithValue("$l", limit);
+        var list = new List<StoredAlert>();
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+            list.Add(new StoredAlert(r.GetInt64(0), PathUtil.FromUnixMs(r.GetInt64(1)), (AlertLevel)r.GetInt32(2), r.GetString(3), r.GetString(4),
+                r.GetString(5), r.GetString(6), r.IsDBNull(7) ? null : r.GetString(7), r.GetString(8)));
+        return list;
+    }
+
+    public void SetAlertStatus(long id, string status)
+    {
+        using var cmd = _db.Command("UPDATE sec_alerts SET status=$s WHERE id=$id");
+        cmd.Parameters.AddWithValue("$s", status);
+        cmd.Parameters.AddWithValue("$id", id);
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>"Es mío, ignorar siempre": esa alerta concreta no vuelve a salir.</summary>
+    public void DismissForever(StoredAlert a)
+    {
+        AddTrust(new TrustEntry("dedup", a.Dedup, TrustScope.Todo, $"Es mío: {a.Title}"));
+        using var cmd = _db.Command("UPDATE sec_alerts SET status='ignorada' WHERE dedup=$d");
+        cmd.Parameters.AddWithValue("$d", a.Dedup);
+        cmd.ExecuteNonQuery();
+    }
+
+    public void RemoveTrust(TrustEntry e)
+    {
+        using var cmd = _db.Command("DELETE FROM sec_trust WHERE kind=$k AND value=$v AND scope=$s");
+        cmd.Parameters.AddWithValue("$k", e.Kind);
+        cmd.Parameters.AddWithValue("$v", e.Value);
+        cmd.Parameters.AddWithValue("$s", (int)e.Scope);
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>Alertas abiertas (sin revisar) por nivel, para el color de la bandeja y la pestaña Inicio.</summary>
+    public (int Urgente, int Revisar) OpenCounts()
+    {
+        using var cmd = _db.Command("SELECT COALESCE(SUM(level=2),0), COALESCE(SUM(level=1),0) FROM sec_alerts WHERE status='nueva'");
+        using var r = cmd.ExecuteReader();
+        r.Read();
+        return (r.GetInt32(0), r.GetInt32(1));
+    }
+
     public long AlertCount(AlertLevel? level = null)
     {
         using var cmd = _db.Command(level == null ? "SELECT count(*) FROM sec_alerts" : "SELECT count(*) FROM sec_alerts WHERE level=$l");

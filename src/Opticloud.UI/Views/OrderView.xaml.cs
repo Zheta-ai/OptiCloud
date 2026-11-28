@@ -1,0 +1,99 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Opticloud.Core.Plans;
+using Opticloud.Core.Reaper;
+using Opticloud.Core.Rules;
+using Opticloud.Core.Sys;
+using Opticloud.Core.Util;
+
+namespace Opticloud.UI.Views;
+
+public partial class OrderView : UserControl
+{
+    public OrderView()
+    {
+        InitializeComponent();
+        Loaded += (_, _) =>
+        {
+            if (Inbox.Items.Count > 0) return;
+            foreach (var i in Services.Config.Orden.BandejasEntrada) Inbox.Items.Add(PathUtil.Normalize(i));
+            Inbox.SelectedIndex = 0;
+        };
+        Proposals.Applied += _ => Analyze(this, new RoutedEventArgs());
+    }
+
+    private void ShowProposals() { Proposals.Visibility = Visibility.Visible; ReaperList.Visibility = Visibility.Collapsed; }
+
+    private async void Analyze(object s, RoutedEventArgs e)
+    {
+        if (Inbox.SelectedItem is not string inbox) return;
+        ShowProposals();
+        AnalyzeBtn.IsEnabled = false;
+        Status.Text = "Analizando " + inbox + "… (solo lectura)";
+        try
+        {
+            var plan = await Task.Run(() => Simulate(inbox));
+            Proposals.Show(plan);
+            Status.Text = $"{plan.Actions.Count} propuesta(s) para {inbox}. Nada se ha tocado.";
+        }
+        catch (Exception ex) { Status.Text = "Error: " + ex.Message; }
+        finally { AnalyzeBtn.IsEnabled = true; }
+    }
+
+    private static Plan Simulate(string inbox)
+    {
+        var engine = new InboxRulesEngine(Services.Config.Orden, Services.Zones(), new RegistryInstalledPrograms(), Services.ReaperUnits(), ProcessProbe.IsReaperRunning);
+        return engine.Simulate(inbox);
+    }
+
+    private async void Dates(object s, RoutedEventArgs e)
+    {
+        ShowProposals();
+        var semester = Path.Combine(PathUtil.Normalize(Services.Config.Orden.CarpetaUniversidad), Services.Config.Orden.SemestreActual);
+        Status.Text = "Buscando entregas sin fecha en " + semester + "…";
+        var plan = await Task.Run(() => DeliverableNaming.ProposeForFolder(semester, Services.Zones()));
+        Proposals.Show(plan);
+        Status.Text = $"{plan.Actions.Count} entrega(s) sin fecha al inicio del nombre en {semester}. Renombrar es reversible.";
+    }
+
+    private async void Reaper(object s, RoutedEventArgs e)
+    {
+        if (ProcessProbe.IsReaperRunning()) { Status.Text = "REAPER está abierto: no analizo nada de música hasta que lo cierres."; return; }
+        Proposals.Visibility = Visibility.Collapsed;
+        ReaperList.Visibility = Visibility.Visible;
+        ReaperBtn.IsEnabled = false;
+        Status.Text = "Leyendo los .rpp (solo lectura)…";
+        try
+        {
+            var units = await Task.Run(Services.ReaperUnits);
+            Brush B(string k) => (Brush)Application.Current.Resources[k];
+            ReaperList.ItemsSource = units.OrderByDescending(u => u.IsFragile).ThenBy(u => u.Folder).Select(u => new
+            {
+                Estado = u.IsFragile ? "FRÁGIL" : u.IsMovable ? "OK" : "FIJO",
+                Color = B(u.IsFragile ? "Urgente" : u.IsMovable ? "Ok" : "Revisar"),
+                Carpeta = u.Folder,
+                Rpps = u.RppFiles.Count,
+                Detalle = u.IsFragile
+                    ? $"{u.FragileReason}. {ReaperAnalyzer.Recommendation}"
+                    : !u.IsMovable ? u.NotMovableReason
+                    : $"{u.ReferencedFiles.Count} medios, todo dentro y con rutas relativas. Limpiezas posibles: " +
+                      string.Join(", ", u.Candidates.GroupBy(c => c.RuleId).Select(g => $"{g.Count()} {g.Key.Replace("reaper.", "")} ({Plan.FormatBytes(g.Sum(c => c.SizeBytes))})")),
+            }).ToList();
+            Status.Text = $"{units.Count} proyecto(s): {units.Count(u => u.IsFragile)} frágil(es). Opticloud nunca edita un .rpp ni mueve archivos sueltos de un proyecto.";
+        }
+        finally { ReaperBtn.IsEnabled = true; }
+    }
+
+    /// <summary>Para las capturas de desarrollo.</summary>
+    public async Task AnalyzeForScreenshotAsync()
+    {
+        if (Inbox.Items.Count == 0) foreach (var i in Services.Config.Orden.BandejasEntrada) Inbox.Items.Add(PathUtil.Normalize(i));
+        Inbox.SelectedIndex = 0;
+        var inbox = (string)Inbox.SelectedItem; // leer el control en el hilo de la interfaz
+        var plan = await Task.Run(() => Simulate(inbox));
+        Proposals.Show(plan);
+        Status.Text = $"{plan.Actions.Count} propuesta(s). Nada se ha tocado.";
+    }
+}

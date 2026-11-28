@@ -1,0 +1,108 @@
+<UserControl x:Class="Opticloud.UI.Views.SpaceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:Opticloud.UI.Views">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="Espacio" Style="{StaticResource H1}"/>
+            <TextBlock x:Name="Accounting" Style="{StaticResource Dim}" Margin="0,0,0,10"/>
+        </StackPanel>
+        <TabControl x:Name="Sections">
+            <TabItem Header="Regenerables y grandes">
+                <DockPanel Margin="0,10,0,0">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button x:Name="AnalyzeBtn" Content="Analizar" Click="Analyze"/>
+                        <TextBlock x:Name="AnalyzeStatus" Style="{StaticResource Dim}" VerticalAlignment="Center"
+                                   Text="Temporales, cachés de shaders, volcados, Papelera y archivos grandes o sin uso. Solo lectura hasta que apliques."/>
+                    </StackPanel>
+                    <v:ProposalsPanel x:Name="Cleanup"/>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="Duplicados">
+                <DockPanel Margin="0,10,0,0">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button x:Name="DupBtn" Content="Buscar duplicados" Click="Duplicates"/>
+                        <Button x:Name="DupCancel" Content="Cancelar" Click="CancelDup" IsEnabled="False"/>
+                        <TextBlock x:Name="DupStatus" Style="{StaticResource Dim}" VerticalAlignment="Center"
+                                   Text="Solo en tus carpetas personales; nunca en programas, juegos ni proyectos REAPER. Compara por tamaño y hash."/>
+                    </StackPanel>
+                    <v:ProposalsPanel x:Name="Dups"/>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="Programas y juegos">
+                <Grid Margin="0,10,0,0">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <Button Content="Cargar" Click="LoadPrograms"/>
+                        <Button x:Name="UninstallBtn" Content="Desinstalar seleccionado…" Click="Uninstall"/>
+                        <TextBlock Style="{StaticResource Dim}" VerticalAlignment="Center" Text="Último uso según UserAssist; si no hay dato, lo digo. Se desinstala solo con el desinstalador oficial."/>
+                    </StackPanel>
+                    <ListView x:Name="Programs" Grid.Row="1">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Programa" Width="380" DisplayMemberBinding="{Binding Name}"/>
+                                <GridViewColumn Header="Tamaño" Width="100" DisplayMemberBinding="{Binding Size}"/>
+                                <GridViewColumn Header="Último uso" Width="160" DisplayMemberBinding="{Binding Last}"/>
+                                <GridViewColumn Header="Versión" Width="120" DisplayMemberBinding="{Binding P.Version}"/>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,6">
+                        <TextBlock Text="Juegos (Steam)" Style="{StaticResource H2}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <Button Content="Desinstalar desde Steam…" Click="UninstallGame"/>
+                        <TextBlock Style="{StaticResource Dim}" VerticalAlignment="Center" Text="Epic y Riot no registran el último uso en esta PC: sin dato."/>
+                    </StackPanel>
+                    <ListView x:Name="Games" Grid.Row="3">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Juego" Width="380" DisplayMemberBinding="{Binding G.Name}"/>
+                                <GridViewColumn Header="Tamaño" Width="100" DisplayMemberBinding="{Binding Size}"/>
+                                <GridViewColumn Header="Última vez" Width="160" DisplayMemberBinding="{Binding Last}"/>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Inicio de Windows">
+                <DockPanel Margin="0,10,0,0">
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Dim}" Margin="0,0,0,8"
+                               Text="Mismo interruptor que el Administrador de tareas: no borra nada y se puede deshacer en Historial. Los marcados &quot;para todos&quot; requieren administrador."/>
+                    <ListView x:Name="Startup">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Programa" Width="220" DisplayMemberBinding="{Binding E.Name}"/>
+                                <GridViewColumn Header="Estado" Width="110" DisplayMemberBinding="{Binding Estado}"/>
+                                <GridViewColumn Header="Dónde" Width="130" DisplayMemberBinding="{Binding Donde}"/>
+                                <GridViewColumn Header="" Width="140">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate><Button Content="{Binding Boton}" IsEnabled="{Binding Puede}" Click="ToggleStartup" Tag="{Binding}"/></DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="Comando" Width="460" DisplayMemberBinding="{Binding E.Command}"/>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="Cuarentena">
+                <DockPanel Margin="0,10,0,0">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button Content="Restaurar seleccionado" Click="Restore"/>
+                        <Button Content="Vaciar vencidos…" Click="PurgeExpired"/>
+                        <TextBlock x:Name="QStatus" Style="{StaticResource Dim}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <ListView x:Name="Quarantine">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Archivo" Width="260" DisplayMemberBinding="{Binding Nombre}"/>
+                                <GridViewColumn Header="Tamaño" Width="90" DisplayMemberBinding="{Binding Tam}"/>
+                                <GridViewColumn Header="Vence" Width="110" DisplayMemberBinding="{Binding Vence}"/>
+                                <GridViewColumn Header="Estaba en" Width="560" DisplayMemberBinding="{Binding E.Source}"/>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

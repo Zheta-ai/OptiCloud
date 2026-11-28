@@ -18,6 +18,10 @@ public sealed class GeneralConfig
 {
     public int RetrasoArranqueSegundos { get; set; } = 90;
     public int MinutosInactividad { get; set; } = 5;
+    /// <summary>Cada alerta añade una línea técnica y la técnica MITRE ATT&CK.</summary>
+    public bool ModoAprendizaje { get; set; } = true;
+    /// <summary>Notificación semanal con el resumen de lo encontrado (apagada por defecto).</summary>
+    public bool ResumenSemanal { get; set; } = false;
 }
 
 public sealed class IndiceConfig

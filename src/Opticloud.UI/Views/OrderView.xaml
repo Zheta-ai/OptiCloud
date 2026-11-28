@@ -1,0 +1,39 @@
+<UserControl x:Class="Opticloud.UI.Views.OrderView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:Opticloud.UI.Views">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="Orden" Style="{StaticResource H1}"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                <ComboBox x:Name="Inbox" Width="260" Margin="0,0,8,0"/>
+                <Button x:Name="AnalyzeBtn" Content="Analizar bandeja" Click="Analyze"/>
+                <Button Content="Fechas en entregas de la U" Click="Dates"/>
+                <Button x:Name="ReaperBtn" Content="Proyectos REAPER" Click="Reaper"/>
+            </StackPanel>
+            <TextBlock x:Name="Status" Style="{StaticResource Dim}" Margin="0,0,0,8"
+                       Text="Analizar no toca nada: solo propone. Las propuestas llegan sin marcar; tú eliges cuáles aplicar."/>
+        </StackPanel>
+        <Grid>
+            <v:ProposalsPanel x:Name="Proposals"/>
+            <ListView x:Name="ReaperList" Visibility="Collapsed">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="Estado" Width="90">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate><TextBlock Text="{Binding Estado}" Foreground="{Binding Color}" FontWeight="SemiBold"/></DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Header="Proyecto (carpeta)" Width="330" DisplayMemberBinding="{Binding Carpeta}"/>
+                        <GridViewColumn Header=".rpp" Width="50" DisplayMemberBinding="{Binding Rpps}"/>
+                        <GridViewColumn Header="Detalle" Width="560">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate><TextBlock Text="{Binding Detalle}" TextWrapping="Wrap"/></DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </Grid>
+    </DockPanel>
+</UserControl>

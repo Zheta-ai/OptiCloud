@@ -119,6 +119,18 @@ switch (args[0])
         while (r.Read()) Console.WriteLine($"{Opticloud.Core.Util.PathUtil.FromUnixMs(r.GetInt64(0)).ToLocalTime():HH:mm:ss}\n{r.GetString(1)}\n");
         return 0;
     }
+    case "autostart":
+    {
+        // autostart status | register <agente.exe> | disable | remove
+        switch (args[1])
+        {
+            case "status": Console.WriteLine($"Estado: {AutoStart.Status()?.ToString() ?? "no existe"} · {AutoStart.RegisteredCommand()}"); break;
+            case "register": AutoStart.Register(Path.GetFullPath(args[2])); Console.WriteLine($"Tarea registrada: {AutoStart.RegisteredCommand()} (habilitada: {AutoStart.Status()})"); break;
+            case "disable": AutoStart.SetEnabled(false); Console.WriteLine("Deshabilitada."); break;
+            case "remove": AutoStart.Remove(); Console.WriteLine("Eliminada."); break;
+        }
+        return 0;
+    }
     case "papelera":
     {
         var ok = RecycleBin.TryQuery(out var b, out var n);

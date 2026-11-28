@@ -7,6 +7,8 @@
 [general]
 retraso_arranque_segundos = 90   # espera tras iniciar sesión antes de arrancar
 minutos_inactividad = 5          # sin teclado/ratón durante esto = "inactivo" (trabajo pesado permitido)
+modo_aprendizaje = true          # cada alerta trae una línea técnica y la técnica MITRE ATT&CK
+resumen_semanal = false          # notificación semanal con lo encontrado
 
 [indice]
 # Carpetas que se indexan para la búsqueda y se vigilan en tiempo real.
