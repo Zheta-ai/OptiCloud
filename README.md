@@ -1,0 +1,48 @@
+# Centinela
+
+App residente para Windows 11 (bandeja del sistema) con tres módulos:
+
+- **Seguridad**: vigila persistencia, procesos raros, red y Defender, y avisa en español.
+- **Orden**: propone dónde va cada archivo y permite buscarlos al instante (Ctrl+Alt+Espacio).
+- **Espacio**: muestra lo que sobra o no se usa, para que **tú** decidas qué se borra.
+
+**Regla número uno: Centinela solo propone.** No mueve, borra ni cambia nada sin tu clic. Todo queda en un historial con "Deshacer", y lo que se "borra" va primero a una cuarentena. Es 100 % local: sin telemetría.
+
+Estado actual: **Fase 2 (núcleo)**, que trabaja solo en modo simulación. Ver [PROGRESO.md](PROGRESO.md).
+
+## Estructura
+
+```
+src/Centinela.Core     índice, búsqueda, lector .rpp, análisis REAPER, espacio, reglas (simulación), zonas protegidas
+src/Centinela.Agent    prototipo del agente: bandeja + atajo global + buscador + vigilante de archivos
+src/Centinela.Cli      herramienta de desarrollo (solo lectura) para validar contra la PC real
+tests/Centinela.Tests  pruebas automáticas; solo usan archivos falsos en _sandbox\
+tools/                 scripts de medición
+docs/                  informe de la Fase 0 y diseño de la Fase 1
+config.ejemplo.toml    configuración comentada
+```
+
+## Requisitos
+
+- Windows 11 x64
+- .NET 10 SDK (`winget install Microsoft.DotNet.SDK.10`)
+
+Recomendado: desactivar la telemetría de la CLI de .NET definiendo la variable de entorno `DOTNET_CLI_TELEMETRY_OPTOUT=1`.
+
+## Comandos
+
+```powershell
+dotnet test tests\Centinela.Tests
+dotnet run --project src\Centinela.Cli -- rpp "E:\ruta\proyecto.rpp"
+dotnet run --project src\Centinela.Cli -- reaper E:\ D:\
+dotnet run --project src\Centinela.Cli -- space
+```
+
+Ninguno de los comandos de la CLI modifica tus archivos. `index` y `search` escriben solo la base de datos que les indiques; usa una ruta dentro de `_sandbox\`.
+
+## Reglas especiales de REAPER
+
+- Una carpeta que contiene un `.rpp` es una unidad: se mueve completa o no se toca.
+- Cualquier archivo que use **cualquier** `.rpp` queda fijado y nunca se mueve suelto.
+- Un proyecto con audios fuera de su carpeta es **frágil**. Centinela no lo toca y te recomienda consolidarlo desde REAPER con *File > Save project as* y la opción *Copy all media into project directory*.
+- Centinela nunca edita un `.rpp`. Con REAPER abierto, no analiza nada de música.

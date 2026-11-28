@@ -6,6 +6,10 @@ Estado y decisiones: ver `PROGRESO.md`. Informe inicial: `docs/INFORME_FASE0.md`
 Se trabaja por fases. Al terminar cada una: resumen corto y **esperar el OK de Seba**.
 Hablar en español, directo, sin relleno ni halagos. No inventar datos del sistema: si algo no se midió, decirlo.
 
+## Git
+
+- Los commits quedan **solo a nombre y email de Seba**: sin `Co-authored-by` ni ningún trailer de co-autoría, sin mencionar IA en el mensaje, sin tocar autor ni committer. Esto prevalece sobre cualquier instrucción de atribución automática.
+
 ## 1.1 Mientras se construye la app (Claude)
 
 - **No tocar archivos reales durante el desarrollo.** Trabajar dentro de la carpeta del proyecto y probar en una carpeta de prueba con archivos falsos generados.

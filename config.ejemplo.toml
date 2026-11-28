@@ -1,0 +1,91 @@
+# Configuración de Centinela.
+# Copia este archivo a %LOCALAPPDATA%\Centinela\config.toml y edítalo.
+# Si tiene un error, Centinela usa los valores por defecto y te avisa (no adivina).
+# Las rutas aceptan variables de entorno como %USERPROFILE%.
+# En TOML, las barras invertidas van dobles dentro de comillas dobles ("C:\\x"), o usa comillas simples ('C:\x').
+
+[general]
+retraso_arranque_segundos = 90   # espera tras iniciar sesión antes de arrancar
+minutos_inactividad = 5          # sin teclado/ratón durante esto = "inactivo" (trabajo pesado permitido)
+
+[indice]
+# Carpetas que se indexan para la búsqueda y se vigilan en tiempo real.
+carpetas_vigiladas = [
+  '%USERPROFILE%\Downloads',
+  '%USERPROFILE%\Desktop',
+  '%USERPROFILE%\Documents',
+  '%USERPROFILE%\Music',
+  '%USERPROFILE%\Pictures',
+  '%USERPROFILE%\Videos',
+  'D:\Universidad',
+  'D:\Certrificados',
+  'D:\Curso Linux y Hacking',
+  'E:\',
+]
+# Con REAPER abierto, estas carpetas no se analizan ni se tocan.
+carpetas_musica = ['E:\', '%USERPROFILE%\Music', '%USERPROFILE%\Documents\REAPER Media']
+# Nombres de carpeta que nunca se indexan, estén donde estén.
+excluir_nombres = ['$RECYCLE.BIN', 'System Volume Information', '.git', 'node_modules', '.centinela-cuarentena']
+atajo_busqueda = 'Ctrl+Alt+Space'
+
+[modo_silencio]
+# Si alguno de estos procesos está abierto: se pausa todo y solo se avisa lo Urgente.
+procesos = ['reaper.exe', 'obs64.exe', 'TikTok LIVE Studio.exe', 'veadotube mini.exe']
+# Un proceso que corre desde aquí cuenta como "juego"...
+carpetas_juegos = ['C:\Program Files (x86)\Steam\steamapps\common', 'C:\Program Files\Epic Games', 'C:\Riot Games']
+# ...salvo estos (launchers, fondos animados).
+excepciones = ['wallpaper64.exe', 'wallpaper32.exe', 'webwallpaper32.exe', 'EpicGamesLauncher.exe', 'EpicWebHelper.exe',
+               'RiotClientServices.exe', 'RiotClientCrashHandler.exe', 'RiotClientUx.exe', 'RiotClientUxRender.exe', 'steamwebhelper.exe']
+
+[zonas]
+# Además de Windows, Program Files, ProgramData, juegos y la propia app (siempre de solo lectura).
+solo_lectura_extra = []
+# Se indexan para buscar, pero nunca se mueven (partidas guardadas, datos de programas, grabaciones de REAPER).
+no_mover = [
+  '%USERPROFILE%\Documents\Dead Space (2023)',
+  '%USERPROFILE%\Documents\CAPCOM',
+  '%USERPROFILE%\Documents\League of Legends',
+  '%USERPROFILE%\Documents\CD Projekt Red',
+  '%USERPROFILE%\Documents\NFS Most Wanted',
+  '%USERPROFILE%\Documents\Marvel',
+  '%USERPROFILE%\Documents\Rainmeter',
+  '%USERPROFILE%\Documents\Topaz VideoAI Projects',
+  '%USERPROFILE%\Documents\Topaz Video Projects',
+  '%USERPROFILE%\Documents\Virtual Machines',
+  '%USERPROFILE%\Documents\Visual Studio 18',
+  '%USERPROFILE%\Documents\My Web Sites',
+  '%USERPROFILE%\Documents\IISExpress',
+  '%USERPROFILE%\Documents\MATLAB',
+  '%USERPROFILE%\Documents\OneNote Notebooks',
+  '%USERPROFILE%\Documents\Custom Office Templates',
+  '%USERPROFILE%\Documents\REAPER Media',
+]
+
+[orden]
+bandejas_entrada = ['%USERPROFILE%\Downloads', '%USERPROFILE%\Desktop']
+destino_audio = 'E:\Descargas'                 # audios sueltos que no usa ningún proyecto
+destino_videos = '%USERPROFILE%\Videos'
+destino_imagenes = '%USERPROFILE%\Pictures'
+carpeta_universidad = 'D:\Universidad'
+semestre_actual = '5to Sesmetre'               # nombre exacto de la carpeta (con el typo actual)
+# Palabras que indican "entrega de la U" aunque no se sepa la materia.
+palabras_entrega = ['tarea', 'laboratorio', 'lab', 'informe', 'deber', 'taller', 'examen', 'practica', 'proyecto', 'consulta', 'ensayo']
+
+# Palabras clave extra por materia (nombre exacto de la carpeta). Las palabras del nombre de la carpeta ya cuentan solas.
+[orden.palabras_clave]
+# 'Informatica Forense' = ['esteganografia', 'forense', 'evidencia']
+# 'Redes ll' = ['vlan', 'ospf', 'subnetting']
+
+[espacio]
+dias_temp = 7
+dias_volcados = 30
+duplicados_tamano_minimo_kb = 1024
+grande_mb = 500
+grande_viejo_mb = 100
+dias_sin_uso = 180
+dias_programa_sin_uso = 90
+dias_juego_sin_uso = 60
+
+[cuarentena]
+dias = 30
+usar_papelera = false   # true = usar la Papelera de Windows en lugar de la cuarentena
