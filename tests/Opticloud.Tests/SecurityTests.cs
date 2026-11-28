@@ -220,6 +220,23 @@ public class SecurityTests
     }
 
     [Fact]
+    public void Linea_base_respeta_la_lista_de_confianza()
+    {
+        // Hallazgo de la instalación real: la primera revisión alertaba sobre la propia tarea de Opticloud.
+        using var sb = new Sandbox("sec-baseline-trust");
+        var mine = sb.File("Programs/MiApp/app.exe", 4096);
+        var other = sb.File("Programs/Otro/raro.exe", 4096);
+        using var db = new OpticloudDb(sb.P("data/c.db"));
+        new SecurityStore(db).AddTrust(new TrustEntry("path", sb.P("Programs/MiApp") + "\\", TrustScope.Firma, "prueba"));
+        var tasks = new FakeCollector("task");
+        tasks.Items.Add(new PersistenceItem("task", @"\MiApp", $"\"{mine}\"", mine, @"\MiApp"));
+        tasks.Items.Add(new PersistenceItem("task", @"\Raro", $"\"{other}\"", other, @"\Raro"));
+        var engine = new SecurityEngine(db, [tasks], FakeVerify([]), new LocationClassifier(sb.Root));
+        var a = Assert.Single(engine.RunFullReview(false, false, false).Alerts);
+        Assert.Equal(@"\Raro", a.Where);
+    }
+
+    [Fact]
     public void Wmi_nuevo_es_urgente_siempre()
     {
         using var sb = new Sandbox("sec-wmi");

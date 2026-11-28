@@ -22,6 +22,14 @@ docs/                  informe de la Fase 0 y diseño de la Fase 1
 config.ejemplo.toml    configuración comentada
 ```
 
+## Instalación (para tu usuario, sin admin)
+
+```powershell
+.\tools\instalar-usuario.ps1 -Atajo 'Ctrl+Alt+F' -ArranqueAutomatico
+```
+
+Instala en `%LOCALAPPDATA%\Programs\Opticloud` y guarda los datos en `%LOCALAPPDATA%\Opticloud`. El arranque automático es una tarea programada de tu usuario que arranca 90 s después de iniciar sesión; se desactiva en Ajustes.
+
 ## Requisitos
 
 - Windows 11 x64

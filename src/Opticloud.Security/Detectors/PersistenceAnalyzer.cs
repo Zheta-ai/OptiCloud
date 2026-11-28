@@ -38,7 +38,7 @@ public sealed class PersistenceAnalyzer(LocationClassifier loc, Func<string, Sig
                         $"Ya estaba al instalar Opticloud, pero apunta a un ejecutable {sig.Describe()} en {LocationClassifier.Describe(cls)}.",
                         sig, cls, "ya-existente");
             }
-            return alerts;
+            return Filter(alerts); // la lista de confianza también aplica a la línea base
         }
 
         foreach (var item in diff.Added)
@@ -73,6 +73,11 @@ public sealed class PersistenceAnalyzer(LocationClassifier loc, Func<string, Sig
             alerts.Add(new Alert($"persist.{kind}", AlertLevel.Info, $"Se quitó: {gone.Display}", $"Ya no existe {gone.Display}", gone.Key,
                 "Desapareció de la lista (desinstalación o limpieza).", FalsePositive.Alta, "Nada que hacer si lo quitaste tú.", mitre,
                 $"{kind} eliminado: {gone.Key}", $"persist|{kind}|removed|{gone.Key}", gone.TargetPath));
+        return Filter(alerts);
+    }
+
+    private List<Alert> Filter(List<Alert> alerts)
+    {
         return alerts.Where(a =>
         {
             if (trust.IsDismissed(a)) return false;                                  // "Es mío, ignorar siempre"
