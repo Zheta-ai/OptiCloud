@@ -1,4 +1,4 @@
-# Fase 1 — Diseño de Centinela
+# Fase 1 — Diseño de Opticloud
 
 Estado: **propuesta, pendiente de aprobación**. Nada de esto está programado.
 Las cifras de rendimiento marcadas *(est.)* son estimaciones; se miden de verdad en la Fase 2 (prototipo) y la Fase 6.
@@ -38,7 +38,7 @@ Paquetes NuGet previstos, todos de Microsoft o muy establecidos: `Microsoft.Data
 ## 2. Arquitectura
 
 ```
-┌─────────────── Centinela.Agent.exe (usuario normal, siempre residente) ───────────────┐
+┌─────────────── Opticloud.Agent.exe (usuario normal, siempre residente) ───────────────┐
 │ Bandeja (verde/amarillo/rojo) · Atajo global · Buscador mini (popup)                    │
 │ Planificador: modo silencio · detector de inactividad · cola de trabajo pesado        │
 │ Vigilantes por eventos: FileSystemWatcher (carpetas), RegNotifyChangeKeyValue (Run…), │
@@ -49,7 +49,7 @@ Paquetes NuGet previstos, todos de Microsoft o muy establecidos: `Microsoft.Data
 └────────────┬──────────────────────────────────────────────────────┬───────────────────┘
              │ pipe                                                 │ ShellExecute "runas" (UAC)
 ┌────────────▼───────────────┐                         ┌────────────▼────────────────────┐
-│ Centinela.UI.exe (WPF)      │                         │ Centinela.Elevated.exe          │
+│ Opticloud.UI.exe (WPF)      │                         │ Opticloud.Elevated.exe          │
 │ Se abre al pedirla, el      │                         │ Proceso de un solo uso. Solo    │
 │ proceso termina al cerrarla │                         │ operaciones fijas: leer Prefetch,│
 │ (memoria liberada al 100%)  │                         │ log Security, limpiar Windows\Temp│
@@ -57,8 +57,8 @@ Paquetes NuGet previstos, todos de Microsoft o muy establecidos: `Microsoft.Data
 ```
 
 - **El buscador va dentro del agente.** WPF tarda en abrir en frío entre 0.5 y 1 s *(est.)*, demasiado para un atajo tipo Spotlight. Una ventanita ligera dentro del agente aparece en menos de 100 ms *(est.)*. El resto de la interfaz va en el proceso WPF aparte.
-- **Base de datos:** `%LOCALAPPDATA%\Centinela\centinela.db` (SQLite en modo WAL). Contiene el índice, las etiquetas, el historial y diario, la línea base de seguridad, las alertas y la lista de confianza.
-- **Configuración:** `%LOCALAPPDATA%\Centinela\config.toml`, legible y comentada. Se valida al cargar; si es inválida, se usan los valores por defecto y se avisa, nunca se adivina.
+- **Base de datos:** `%LOCALAPPDATA%\Opticloud\opticloud.db` (SQLite en modo WAL). Contiene el índice, las etiquetas, el historial y diario, la línea base de seguridad, las alertas y la lista de confianza.
+- **Configuración:** `%LOCALAPPDATA%\Opticloud\config.toml`, legible y comentada. Se valida al cargar; si es inválida, se usan los valores por defecto y se avisa, nunca se adivina.
 - **Secreto (API key de VirusTotal):** cifrado con DPAPI del usuario, nunca en texto plano en el TOML.
 
 ### Cómo se cumplen los objetivos de rendimiento
@@ -93,9 +93,9 @@ Mientras dura, se pausa toda la cola de trabajo y solo se notifica lo Urgente. L
 | Línea de comandos de procesos de **otros** usuarios o SYSTEM | Admin | Sin admin solo se ven tus procesos |
 | Prefetch, log Security (logons fallidos, cuentas nuevas) | Admin, con UAC y bajo demanda | Botón "Revisar con permisos de administrador" |
 | `C:\Windows\Temp`, DISM | Admin, con UAC | Para Windows se prefiere lanzar Storage Sense o el Liberador de espacio |
-| Instalación | Admin, **una sola vez** | Va a `C:\Program Files\Centinela` |
+| Instalación | Admin, **una sola vez** | Va a `C:\Program Files\Opticloud` |
 
-**Por qué instalar en Program Files aunque el agente no sea admin:** el ejecutable `Centinela.Elevated.exe` se ejecuta con UAC. Si viviera en una carpeta donde tu usuario puede escribir, un malware podría reemplazarlo y conseguir admin la próxima vez que aceptaras el UAC. En Program Files tu usuario no puede modificarlo. Además, ningún componente carga DLL ni scripts desde carpetas escribibles (`SetDefaultDllDirectories` limitado a System32 y la carpeta de la app).
+**Por qué instalar en Program Files aunque el agente no sea admin:** el ejecutable `Opticloud.Elevated.exe` se ejecuta con UAC. Si viviera en una carpeta donde tu usuario puede escribir, un malware podría reemplazarlo y conseguir admin la próxima vez que aceptaras el UAC. En Program Files tu usuario no puede modificarlo. Además, ningún componente carga DLL ni scripts desde carpetas escribibles (`SetDefaultDllDirectories` limitado a System32 y la carpeta de la app).
 
 **Nada arranca elevado de forma automática.**
 
@@ -114,7 +114,7 @@ Elijo la **tarea programada** porque da el retraso real sin consumir nada durant
 
 - Sin puertos de red. IPC por named pipe con `PipeOptions.CurrentUserOnly` y ACL limitada a tu SID.
 - Ningún comando se arma con cadenas: siempre `ProcessStartInfo.ArgumentList`, que escapa cada argumento. Ejemplo: Defender se invoca como `MpCmdRun.exe -Scan -ScanType 3 -File <ruta>`, con la ruta como un argumento aparte.
-- `Centinela.Elevated` acepta solo un **enum** de operaciones con argumentos validados (rutas canónicas y dentro de una lista blanca). Nada de "ejecutar lo que me pasen".
+- `Opticloud.Elevated` acepta solo un **enum** de operaciones con argumentos validados (rutas canónicas y dentro de una lista blanca). Nada de "ejecutar lo que me pasen".
 - Toda ruta se canonicaliza (`GetFullPath`, se resuelven reparse points y junctions) antes de comprobar zonas protegidas, para evitar escapes con `..` o enlaces.
 - Sin telemetría. La consulta a VirusTotal envía **solo el SHA-256**, viene apagada y usa tu API key.
 
@@ -127,13 +127,13 @@ C:\Centinela\
   CLAUDE.md  PROGRESO.md  README.md  config.ejemplo.toml
   docs\        INFORME_FASE0.md, DISENO_FASE1.md
   src\
-    Centinela.Core\        índice, parser .rpp, reglas, plan/ejecutor, diario, cuarentena, espacio
-    Centinela.Security\    línea base, detectores, MITRE, lista de confianza
-    Centinela.Agent\       bandeja, atajo, buscador, planificador, vigilantes, IPC
-    Centinela.UI\          WPF (pestañas)
-    Centinela.Elevated\    operaciones fijas con UAC
+    Opticloud.Core\        índice, parser .rpp, reglas, plan/ejecutor, diario, cuarentena, espacio
+    Opticloud.Security\    línea base, detectores, MITRE, lista de confianza
+    Opticloud.Agent\       bandeja, atajo, buscador, planificador, vigilantes, IPC
+    Opticloud.UI\          WPF (pestañas)
+    Opticloud.Elevated\    operaciones fijas con UAC
   tests\
-    Centinela.Tests\       xUnit
+    Opticloud.Tests\       xUnit
     Fixtures\              generador de la carpeta falsa (incluye proyectos REAPER falsos)
   installer\               Inno Setup (Fase 5)
 ```
@@ -162,7 +162,7 @@ Carpeta de prueba: `C:\Centinela\_sandbox\`, regenerada en cada prueba. **Ningú
 - No hay conflicto de nombre. Si lo hay, se propone el sufijo ` (2)` y nunca se sobrescribe.
 - Hay espacio en el destino.
 
-**Cuarentena**: `<unidad>:\.centinela-cuarentena\` en la **misma unidad** que el archivo. Mover dentro de una unidad es un simple renombrado: instantáneo y sin copiar. Queda oculta y con ACL solo para tu usuario. Por defecto 30 días; al vencer, **pregunta** antes de vaciar. Muestra por separado el "espacio liberado" y el "espacio que se liberará al vaciar". Opción en Ajustes: usar la Papelera de Windows en su lugar.
+**Cuarentena**: `<unidad>:\.opticloud-cuarentena\` en la **misma unidad** que el archivo. Mover dentro de una unidad es un simple renombrado: instantáneo y sin copiar. Queda oculta y con ACL solo para tu usuario. Por defecto 30 días; al vencer, **pregunta** antes de vaciar. Muestra por separado el "espacio liberado" y el "espacio que se liberará al vaciar". Opción en Ajustes: usar la Papelera de Windows en su lugar.
 
 ---
 
@@ -212,7 +212,7 @@ Ejemplo: `2026-11-11_InfForense_Lab7_Esteganografia_Montalvo.pdf`. Si quieres lo
 ### Búsqueda
 
 - FTS5 sobre nombre y ruta, con filtros `tipo:`, `ext:`, `en:`, `#etiqueta` y por fecha.
-- Si el archivo lo movió Centinela, aparece también "antes estaba en …".
+- Si el archivo lo movió Opticloud, aparece también "antes estaba en …".
 - Etiquetas guardadas en la base de datos. No se usan flujos alternativos (ADS) de NTFS: no se tocan tus archivos.
 - Atajo `Ctrl+Alt+Espacio` (configurable). Si otro programa ya lo usa, se avisa.
 
@@ -224,7 +224,7 @@ Ejemplo: `2026-11-11_InfForense_Lab7_Esteganografia_Montalvo.pdf`. Si quieres lo
 - **Frágil**: algún `FILE` resuelve fuera de la carpeta, o no existe → no se mueve nada y se recomienda consolidar.
 - **E: tiene 7.4 GB libres**: antes de recomendar consolidar, se calcula cuánto ocuparía.
 - **Candidatos a borrar**: `.reapeaks` (riesgo bajo), `.rpp-bak` y backups con fecha (riesgo medio) y audios que **ningún** `.rpp` de la carpeta usa (riesgo medio; se recomienda primero *Clean current project directory*).
-- Sugerencia aparte, que se configura en REAPER y no lo hace Centinela: fijar una ruta de grabación por defecto para que no se acumule material en `Documents\REAPER Media`.
+- Sugerencia aparte, que se configura en REAPER y no lo hace Opticloud: fijar una ruta de grabación por defecto para que no se acumule material en `Documents\REAPER Media`.
 
 ---
 
@@ -242,7 +242,7 @@ Ejemplo: `2026-11-11_InfForense_Lab7_Esteganografia_Montalvo.pdf`. Si quieres lo
 | "No lo uso" | Último acceso | `disablelastaccess=2`, actualizaciones activas. **Lo valido en la Fase 2** con un archivo de prueba antes de usarlo; si falla, uso la fecha de modificación y lo digo | Medio | Sí |
 | Programas sin uso | Uninstall + UserAssist (166 apps con fecha, verificado). Prefetch, opcional con admin | >90 días sin uso. **"Sin dato"** si no aparece | Alto | Vía el desinstalador |
 | Juegos | Steam `LastPlayed` (verificado). Epic y Riot no lo registran localmente → "sin dato" | >60 días | Alto | Solo desde el launcher |
-| Inicio | Run + StartupApproved + carpeta de Inicio + tareas | Impacto: CPU y E/S acumuladas por cada proceso de inicio cuando arranca Centinela. Es una aproximación y se presenta como tal; el "impacto" del Administrador de tareas no es accesible de forma fiable | — | Sí (mismo interruptor `StartupApproved`) |
+| Inicio | Run + StartupApproved + carpeta de Inicio + tareas | Impacto: CPU y E/S acumuladas por cada proceso de inicio cuando arranca Opticloud. Es una aproximación y se presenta como tal; el "impacto" del Administrador de tareas no es accesible de forma fiable | — | Sí (mismo interruptor `StartupApproved`) |
 | Bloatware | Paquetes Appx del usuario (50 de la Store) contra una lista conocida | Solo listar y proponer | — | Reinstalable desde la Store |
 
 Con los datos de hoy: ~79 GB en Temp, 26.7 GB de shaders NVIDIA, 3.7 GB de D3DSCache y 3 GB en la Papelera.
@@ -293,8 +293,8 @@ Con los datos de hoy: ~79 GB en Temp, 26.7 GB de shaders NVIDIA, 3.7 GB de D3DSC
 
 1. Pregunta si quieres conservar el historial y la cuarentena.
 2. Quita la tarea programada y el acceso directo.
-3. Borra `%LOCALAPPDATA%\Centinela` (salvo lo que pediste conservar).
-4. Borra `C:\Program Files\Centinela`.
+3. Borra `%LOCALAPPDATA%\Opticloud` (salvo lo que pediste conservar).
+4. Borra `C:\Program Files\Opticloud`.
 5. Si había cuarentena con archivos, **no la vacía**: te la muestra y decides tú.
 
 ---

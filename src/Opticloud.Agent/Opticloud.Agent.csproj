@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Opticloud.Agent</AssemblyName>
+
+    <!-- Bajo consumo en reposo: GC de estación sin hilo concurrente en segundo plano. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+    <SatelliteResourceLanguages>es</SatelliteResourceLanguages>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon>..\..\assets\opticloud.ico</ApplicationIcon>
+    <Product>Opticloud</Product>
+    <AssemblyTitle>Opticloud</AssemblyTitle>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\assets\opticloud.ico" LogicalName="Opticloud.Agent.opticloud.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Opticloud.Core\Opticloud.Core.csproj" />
+    <ProjectReference Include="..\Opticloud.Security\Opticloud.Security.csproj" />
+  </ItemGroup>
+
+</Project>

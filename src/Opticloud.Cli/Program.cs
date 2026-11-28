@@ -1,0 +1,137 @@
+﻿using System.Diagnostics;
+using System.Text;
+using Opticloud.Core.Config;
+using Opticloud.Core.Data;
+using Opticloud.Core.Indexing;
+using Opticloud.Core.Plans;
+using Opticloud.Core.Reaper;
+using Opticloud.Core.Search;
+using Opticloud.Core.Space;
+using Opticloud.Core.Sys;
+
+// Herramienta de desarrollo. TODOS los comandos son de solo lectura sobre archivos reales;
+// lo único que escribe es la base de datos en la ruta que se le indique (usar _sandbox).
+Console.OutputEncoding = Encoding.UTF8;
+if (args.Length == 0) { Usage(); return 1; }
+
+switch (args[0])
+{
+    case "rpp":
+    {
+        var r = RppParser.Parse(args[1]);
+        Console.WriteLine($"Proyecto: {r.ProjectPath}");
+        Console.WriteLine($"RECORD_PATH: {r.RecordPath ?? "(vacío)"}");
+        Console.WriteLine($"Fuentes: {r.Media.Count}  únicas: {r.Media.Select(m => m.ResolvedPath).Distinct(StringComparer.OrdinalIgnoreCase).Count()}");
+        foreach (var m in r.Media.DistinctBy(m => m.ResolvedPath.ToLowerInvariant()))
+        {
+            var where = !m.Exists ? "FALTA" : Opticloud.Core.Util.PathUtil.IsUnder(m.ResolvedPath, Path.GetDirectoryName(r.ProjectPath)!) ? "dentro" : "FUERA";
+            Console.WriteLine($"  [{where,-6}] {m.SourceType,-6} línea {m.LineNumber,6}  {m.RawPath}{(m.ResolvedByFallback ? "  (encontrado por nombre)" : "")}");
+        }
+        foreach (var w in r.Warnings) Console.WriteLine("  aviso: " + w);
+        return 0;
+    }
+    case "reaper":
+    {
+        if (ProcessProbe.IsReaperRunning()) { Console.WriteLine("REAPER está abierto: no analizo música."); return 2; }
+        var cfg = new OpticloudConfig();
+        var loose = cfg.Orden.BandejasEntrada.Concat([@"%USERPROFILE%\Documents", @"%USERPROFILE%\Music"]).Select(Opticloud.Core.Util.PathUtil.Normalize);
+        var sw = Stopwatch.StartNew();
+        var units = ReaperAnalyzer.FindUnits(args.Skip(1), loose);
+        Console.WriteLine($"{units.Count} unidades, {units.Sum(u => u.RppFiles.Count)} .rpp, {sw.ElapsedMilliseconds} ms\n");
+        foreach (var u in units.OrderBy(u => u.Folder))
+        {
+            Console.WriteLine($"{(u.IsFragile ? "FRÁGIL" : "ok    ")}  {u.Folder}  ({u.RppFiles.Count} .rpp, {u.ReferencedFiles.Count} medios)");
+            if (u.IsFragile) Console.WriteLine($"        motivo: {u.FragileReason}; fuera: {Plan.FormatBytes(u.OutsideBytes)}");
+            foreach (var g in u.OutsideRefs.GroupBy(r => Path.GetDirectoryName(r.Ref.ResolvedPath)!, StringComparer.OrdinalIgnoreCase))
+                Console.WriteLine($"        fuera → {g.Key} ({g.Select(x => x.Ref.ResolvedPath).Distinct(StringComparer.OrdinalIgnoreCase).Count()} archivos)");
+            if (u.MissingRefs.Count > 0) Console.WriteLine($"        faltan: {u.MissingRefs.Select(r => r.Ref.RawPath).Distinct().Count()} archivos");
+            foreach (var g in u.Candidates.GroupBy(c => c.RuleId))
+                Console.WriteLine($"        candidato {g.Key}: {g.Count()} ({Plan.FormatBytes(g.Sum(c => c.SizeBytes))})");
+            foreach (var w in u.Warnings.Take(3)) Console.WriteLine("        aviso: " + w);
+        }
+        return 0;
+    }
+    case "index":
+    {
+        // index <db> <raíz>...   (mide el índice inicial)
+        using var db = new OpticloudDb(args[1]);
+        var cfg = new OpticloudConfig();
+        var idx = new FileIndexer(db, cfg.Indice.ExcluirNombres);
+        var reaper = ProcessProbe.IsReaperRunning();
+        var total = Stopwatch.StartNew();
+        foreach (var root in args.Skip(2))
+        {
+            if (reaper && cfg.Indice.CarpetasMusica.Any(m => Opticloud.Core.Util.PathUtil.IsUnder(root, m))) { Console.WriteLine($"{root}: saltado (REAPER abierto)"); continue; }
+            var st = idx.FullScan(root);
+            Console.WriteLine($"{st.Root}: {st.Entries} entradas, {st.ElapsedMs} ms{(idx.LastErrors.Count > 0 ? $", {idx.LastErrors.Count} carpeta(s) ilegibles" : "")}");
+            foreach (var e in idx.LastErrors.Take(5)) Console.WriteLine($"   error {e.Win32Error}{(e.IsDiskError ? " (DISCO)" : "")}: {e.Directory}");
+        }
+        Console.WriteLine($"TOTAL: {idx.Count()} entradas en {total.ElapsedMilliseconds} ms; SQLite {db.SqliteVersion()}; FTS sin tildes: {db.FtsRemovesDiacritics}; tamaño BD: {Plan.FormatBytes(new FileInfo(args[1]).Length)}");
+        return 0;
+    }
+    case "search":
+    {
+        using var db = new OpticloudDb(args[1]);
+        var s = new SearchService(db);
+        s.Search("calentamiento");
+        foreach (var q in args.Skip(2))
+        {
+            var sw = Stopwatch.StartNew();
+            var r = s.Search(q);
+            Console.WriteLine($"'{q}': {r.Count} resultados en {sw.Elapsed.TotalMilliseconds:0.0} ms");
+        }
+        return 0;
+    }
+    case "space":
+    {
+        var cfg = new OpticloudConfig();
+        var plan = CleanupCatalog.Analyze(CleanupLocations.ForCurrentUser(), cfg.Espacio.DiasTemp, cfg.Espacio.DiasVolcados,
+            () => false);
+        foreach (var g in plan.Actions.GroupBy(a => a.RuleId))
+            Console.WriteLine($"{g.Key,-20} {g.Count(),6} elementos  {Plan.FormatBytes(g.Sum(a => a.SizeBytes)),10}   {g.First().Reason}{(g.Key == "space.disk-error" ? "\n      " + g.First().Consequence : "")}");
+        foreach (var n in plan.Notes) Console.WriteLine("nota: " + n);
+        Console.WriteLine($"TOTAL regenerable propuesto: {Plan.FormatBytes(plan.TotalBytes(ActionKind.DeleteRegenerable))}");
+        return 0;
+    }
+    case "seguridad":
+    {
+        // seguridad <db>   revisión completa de solo lectura; la BD guarda la línea base.
+        using var db = new OpticloudDb(args[1]);
+        var engine = new Opticloud.Security.SecurityEngine(db);
+        var sw = Stopwatch.StartNew();
+        var report = engine.RunFullReview();
+        var fresh = engine.Persist(report);
+        Console.WriteLine($"Revisión en {sw.ElapsedMilliseconds} ms. Alertas: {report.Alerts.Count} ({fresh.Count} nuevas)\n");
+        foreach (var a in report.Alerts.OrderByDescending(a => a.Level).ThenBy(a => a.DetectorId))
+            Console.WriteLine(a.Render(learningMode: true) + "\n");
+        Console.WriteLine(report.Summary());
+        foreach (var e in report.Errors.Take(15)) Console.WriteLine("error: " + e);
+        return 0;
+    }
+    case "alertas":
+    {
+        // alertas <db> [nivel mínimo 0-2]   lee las alertas guardadas
+        using var db = new OpticloudDb(args[1]);
+        var min = args.Length > 2 ? int.Parse(args[2]) : 0;
+        using var cmd = db.Command("SELECT created, body FROM sec_alerts WHERE level >= $l ORDER BY created");
+        cmd.Parameters.AddWithValue("$l", min);
+        using var r = cmd.ExecuteReader();
+        while (r.Read()) Console.WriteLine($"{Opticloud.Core.Util.PathUtil.FromUnixMs(r.GetInt64(0)).ToLocalTime():HH:mm:ss}\n{r.GetString(1)}\n");
+        return 0;
+    }
+    case "papelera":
+    {
+        var ok = RecycleBin.TryQuery(out var b, out var n);
+        Console.WriteLine($"ok={ok} elementos={n} tamaño={Plan.FormatBytes(b)}");
+        return 0;
+    }
+    case "atime":
+    {
+        var r = LastAccessProbe.Run(args[1]);
+        Console.WriteLine($"Fiable: {r.Reliable}. {r.Detail}");
+        return 0;
+    }
+    default: Usage(); return 1;
+}
+
+static void Usage() => Console.WriteLine("Uso: opticloud-cli rpp <archivo.rpp> | reaper <raíz>... | index <db> <raíz>... | search <db> <consulta>... | space | atime <carpeta-de-prueba>");

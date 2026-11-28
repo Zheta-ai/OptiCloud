@@ -1,6 +1,6 @@
-# Configuración de Centinela.
-# Copia este archivo a %LOCALAPPDATA%\Centinela\config.toml y edítalo.
-# Si tiene un error, Centinela usa los valores por defecto y te avisa (no adivina).
+# Configuración de Opticloud.
+# Copia este archivo a %LOCALAPPDATA%\Opticloud\config.toml y edítalo.
+# Si tiene un error, Opticloud usa los valores por defecto y te avisa (no adivina).
 # Las rutas aceptan variables de entorno como %USERPROFILE%.
 # En TOML, las barras invertidas van dobles dentro de comillas dobles ("C:\\x"), o usa comillas simples ('C:\x').
 
@@ -25,7 +25,7 @@ carpetas_vigiladas = [
 # Con REAPER abierto, estas carpetas no se analizan ni se tocan.
 carpetas_musica = ['E:\', '%USERPROFILE%\Music', '%USERPROFILE%\Documents\REAPER Media']
 # Nombres de carpeta que nunca se indexan, estén donde estén.
-excluir_nombres = ['$RECYCLE.BIN', 'System Volume Information', '.git', 'node_modules', '.centinela-cuarentena']
+excluir_nombres = ['$RECYCLE.BIN', 'System Volume Information', '.git', 'node_modules', '.opticloud-cuarentena']
 atajo_busqueda = 'Ctrl+Alt+Space'
 
 [modo_silencio]

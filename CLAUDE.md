@@ -1,4 +1,4 @@
-# Centinela — reglas obligatorias para Claude
+# Opticloud — reglas obligatorias para Claude
 
 Proyecto: app residente de bandeja (Seguridad, Orden, Espacio) para la PC de Seba (Windows 11).
 Estado y decisiones: ver `PROGRESO.md`. Informe inicial: `docs/INFORME_FASE0.md`.
@@ -26,7 +26,7 @@ Hablar en español, directo, sin relleno ni halagos. No inventar datos del siste
 - Material de pasantía: Seba confirmó (2026-11-28) que **no está en esta PC** (vive en la PC del trabajo). Si aparece algo de un banco, igual tratarlo como confidencial: no abrir, no mezclar.
 - Ubicación del proyecto: `C:\Centinela` (disco principal). D: = universidad, E: = música.
 
-## 1.2 La app (Centinela)
+## 1.2 La app (Opticloud)
 
 - **Por defecto solo propone.** No toca archivos, programas, procesos ni configuración sin clic de aprobación.
 - **Todo reversible.** Cada movimiento se registra con ruta original y se puede deshacer. Lo que se apruebe borrar va a **cuarentena** (30 días, configurable; opción Papelera). Borrado directo solo para regenerables (temporales, cachés) y siempre tras aprobación.
