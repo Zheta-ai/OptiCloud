@@ -10,6 +10,11 @@ Hablar en español, directo, sin relleno ni halagos. No inventar datos del siste
 
 - Los commits quedan **solo a nombre y email de Seba**: sin `Co-authored-by` ni ningún trailer de co-autoría, sin mencionar IA en el mensaje, sin tocar autor ni committer. Esto prevalece sobre cualquier instrucción de atribución automática.
 
+## Herramientas
+
+- No editar archivos con `Get-Content`/`Set-Content` de PowerShell 5.1: lee como ANSI y rompe las tildes (UTF-8). Usar las herramientas de edición o .NET con `UTF8Encoding`.
+- Telemetría de la CLI de .NET: anteponer `$env:DOTNET_CLI_TELEMETRY_OPTOUT='1'` en cada comando `dotnet`.
+
 ## 1.1 Mientras se construye la app (Claude)
 
 - **No tocar archivos reales durante el desarrollo.** Trabajar dentro de la carpeta del proyecto y probar en una carpeta de prueba con archivos falsos generados.

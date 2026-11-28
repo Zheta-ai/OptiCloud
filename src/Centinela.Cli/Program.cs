@@ -93,6 +93,32 @@ switch (args[0])
         Console.WriteLine($"TOTAL regenerable propuesto: {Plan.FormatBytes(plan.TotalBytes(ActionKind.DeleteRegenerable))}");
         return 0;
     }
+    case "seguridad":
+    {
+        // seguridad <db>   revisión completa de solo lectura; la BD guarda la línea base.
+        using var db = new CentinelaDb(args[1]);
+        var engine = new Centinela.Security.SecurityEngine(db);
+        var sw = Stopwatch.StartNew();
+        var report = engine.RunFullReview();
+        var fresh = engine.Persist(report);
+        Console.WriteLine($"Revisión en {sw.ElapsedMilliseconds} ms. Alertas: {report.Alerts.Count} ({fresh.Count} nuevas)\n");
+        foreach (var a in report.Alerts.OrderByDescending(a => a.Level).ThenBy(a => a.DetectorId))
+            Console.WriteLine(a.Render(learningMode: true) + "\n");
+        Console.WriteLine(report.Summary());
+        foreach (var e in report.Errors.Take(15)) Console.WriteLine("error: " + e);
+        return 0;
+    }
+    case "alertas":
+    {
+        // alertas <db> [nivel mínimo 0-2]   lee las alertas guardadas
+        using var db = new CentinelaDb(args[1]);
+        var min = args.Length > 2 ? int.Parse(args[2]) : 0;
+        using var cmd = db.Command("SELECT created, body FROM sec_alerts WHERE level >= $l ORDER BY created");
+        cmd.Parameters.AddWithValue("$l", min);
+        using var r = cmd.ExecuteReader();
+        while (r.Read()) Console.WriteLine($"{Centinela.Core.Util.PathUtil.FromUnixMs(r.GetInt64(0)).ToLocalTime():HH:mm:ss}\n{r.GetString(1)}\n");
+        return 0;
+    }
     case "papelera":
     {
         var ok = RecycleBin.TryQuery(out var b, out var n);

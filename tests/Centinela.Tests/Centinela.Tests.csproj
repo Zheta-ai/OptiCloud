@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Centinela.Core\Centinela.Core.csproj" />
+    <ProjectReference Include="..\..\src\Centinela.Security\Centinela.Security.csproj" />
   </ItemGroup>
 
 </Project>

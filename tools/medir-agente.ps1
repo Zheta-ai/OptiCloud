@@ -1,4 +1,4 @@
-# Mide RAM y CPU del agente durante N segundos. Solo lectura (consulta contadores del proceso).
+﻿# Mide RAM y CPU del agente durante N segundos. Solo lectura (consulta contadores del proceso).
 param([int]$ProcessId, [int]$Seconds = 180, [int]$Interval = 10, [int]$SkipFirst = 30)
 
 $p = Get-Process -Id $ProcessId -ErrorAction Stop

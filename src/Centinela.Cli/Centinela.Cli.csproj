@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Centinela.Core\Centinela.Core.csproj" />
+    <ProjectReference Include="..\Centinela.Security\Centinela.Security.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

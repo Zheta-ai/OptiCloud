@@ -15,6 +15,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Centinela.Tests", "tests\Ce
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Centinela.Cli", "src\Centinela.Cli\Centinela.Cli.csproj", "{E044B99A-27CB-4AC3-AD24-75D5DCA72982}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Centinela.Security", "src\Centinela.Security\Centinela.Security.csproj", "{27809968-D0D7-4039-B5B8-1DEF2E3F2BAE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -73,6 +75,18 @@ Global
 		{E044B99A-27CB-4AC3-AD24-75D5DCA72982}.Release|x64.Build.0 = Release|Any CPU
 		{E044B99A-27CB-4AC3-AD24-75D5DCA72982}.Release|x86.ActiveCfg = Release|Any CPU
 		{E044B99A-27CB-4AC3-AD24-75D5DCA72982}.Release|x86.Build.0 = Release|Any CPU
+		{27809968-D0D7-4039-B5B8-1DEF2E3F2BAE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{27809968-D0D7-4039-B5B8-1DEF2E3F2BAE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{27809968-D0D7-4039-B5B8-1DEF2E3F2BAE}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{27809968-D0D7-4039-B5B8-1DEF2E3F2BAE}.Debug|x64.Build.0 = Debug|Any CPU
+		{27809968-D0D7-4039-B5B8-1DEF2E3F2BAE}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{27809968-D0D7-4039-B5B8-1DEF2E3F2BAE}.Debug|x86.Build.0 = Debug|Any CPU
+		{27809968-D0D7-4039-B5B8-1DEF2E3F2BAE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{27809968-D0D7-4039-B5B8-1DEF2E3F2BAE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{27809968-D0D7-4039-B5B8-1DEF2E3F2BAE}.Release|x64.ActiveCfg = Release|Any CPU
+		{27809968-D0D7-4039-B5B8-1DEF2E3F2BAE}.Release|x64.Build.0 = Release|Any CPU
+		{27809968-D0D7-4039-B5B8-1DEF2E3F2BAE}.Release|x86.ActiveCfg = Release|Any CPU
+		{27809968-D0D7-4039-B5B8-1DEF2E3F2BAE}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -82,5 +96,6 @@ Global
 		{FFA92DC0-48FE-454A-B05B-5A350436A1B5} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{D5FC0928-7623-4921-9B67-946E307122D2} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{E044B99A-27CB-4AC3-AD24-75D5DCA72982} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{27809968-D0D7-4039-B5B8-1DEF2E3F2BAE} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

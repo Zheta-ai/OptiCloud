@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using Centinela.Core.Plans;
 using Centinela.Core.Search;
 
@@ -19,7 +19,7 @@ internal sealed class SearchForm : Form
     public SearchForm(Func<string, IReadOnlyList<SearchResult>> search)
     {
         _search = search;
-        Text = "Centinela â€” Buscar";
+        Text = "Centinela — Buscar";
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
         ShowInTaskbar = false;
@@ -32,7 +32,7 @@ internal sealed class SearchForm : Form
         _box = new TextBox
         {
             Dock = DockStyle.Top, BorderStyle = BorderStyle.FixedSingle, BackColor = Color.FromArgb(45, 45, 50), ForeColor = Fg,
-            Font = new Font("Segoe UI", 15f), PlaceholderText = "Buscar archivosâ€¦  (ext:pdf  tipo:audio  en:Universidad  #etiqueta)",
+            Font = new Font("Segoe UI", 15f), PlaceholderText = "Buscar archivos…  (ext:pdf  tipo:audio  en:Universidad  #etiqueta)",
         };
         _list = new ListView
         {
@@ -74,13 +74,13 @@ internal sealed class SearchForm : Form
         foreach (var r in results)
         {
             var folder = Path.GetDirectoryName(r.Path) ?? "";
-            var item = new ListViewItem((r.IsDir ? "ðŸ“ " : "") + r.Name) { Tag = r };
+            var item = new ListViewItem((r.IsDir ? "📁 " : "") + r.Name) { Tag = r };
             item.SubItems.Add(r.PreviousPath != null ? $"{folder}   (antes: {Path.GetDirectoryName(r.PreviousPath)})" : folder);
             _list.Items.Add(item);
         }
         if (_list.Items.Count > 0) _list.Items[0].Selected = true;
         _list.EndUpdate();
-        _status.Text = _box.Text.Length == 0 ? "Enter abre Â· Ctrl+Enter abre la ubicaciÃ³n Â· Esc cierra"
+        _status.Text = _box.Text.Length == 0 ? "Enter abre · Ctrl+Enter abre la ubicación · Esc cierra"
             : $"{results.Count} resultado(s) en {ms:0.0} ms";
     }
 
