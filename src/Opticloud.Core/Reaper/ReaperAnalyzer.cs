@@ -22,6 +22,19 @@ public sealed class ReaperUnit
 
     public bool IsFragile => IsLoose || OutsideRefs.Count > 0 || MissingRefs.Count > 0;
 
+    /// <summary>
+    /// Se puede mover la carpeta completa solo si no es frágil Y todas sus rutas son relativas:
+    /// una ruta absoluta que apunta dentro de la propia carpeta se rompe al moverla.
+    /// </summary>
+    public bool IsMovable => !IsFragile && Parses.Count == RppFiles.Count
+                             && Parses.SelectMany(p => p.Media).All(m => !Path.IsPathFullyQualified(m.RawPath.Replace('/', '\\')));
+
+    public string NotMovableReason =>
+        IsFragile ? FragileReason
+        : Parses.Count != RppFiles.Count ? "algún .rpp no se pudo leer"
+        : !IsMovable ? "usa rutas absolutas hacia sus propios audios (se romperían al mover la carpeta); consolídalo con Save project as"
+        : "";
+
     public string FragileReason =>
         !IsFragile ? "" :
         string.Join("; ", new[]

@@ -8,7 +8,7 @@ App residente para Windows 11 (bandeja del sistema) con tres módulos:
 
 **Regla número uno: Opticloud solo propone.** No mueve, borra ni cambia nada sin tu clic. Todo queda en un historial con "Deshacer", y lo que se "borra" va primero a una cuarentena. Es 100 % local: sin telemetría.
 
-Estado actual: **Fase 2 (núcleo)**, que trabaja solo en modo simulación. Ver [PROGRESO.md](PROGRESO.md).
+Estado actual: **Fase 4**. Ya funcionan las acciones reales (mover, cuarentena, deshacer), probadas solo en la carpeta de prueba. Todavía no hay interfaz completa. Ver [PROGRESO.md](PROGRESO.md).
 
 ## Estructura
 
