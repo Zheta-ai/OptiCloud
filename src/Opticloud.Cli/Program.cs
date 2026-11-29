@@ -131,6 +131,26 @@ switch (args[0])
         }
         return 0;
     }
+    case "integridad":
+    {
+        // integridad <db>   PRAGMA integrity_check + verificación del índice FTS5
+        using var c = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={args[1]};Mode=ReadOnly;Pooling=False");
+        c.Open();
+        foreach (var sql in new[] { "PRAGMA integrity_check", "INSERT INTO files_fts(files_fts, rank) VALUES('integrity-check', 1)" })
+        {
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = sql;
+            try { using var r = cmd.ExecuteReader(); var lines = new List<string>(); while (r.Read()) lines.Add(r.GetValue(0)?.ToString() ?? ""); Console.WriteLine($"{sql}: {(lines.Count == 0 ? "ok" : string.Join(" | ", lines.Take(8)))}"); }
+            catch (Exception ex) { Console.WriteLine($"{sql}: ERROR {ex.Message}"); }
+        }
+        foreach (var t in new[] { "files", "sec_baseline", "sec_alerts", "sec_trust", "act_journal" })
+        {
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = $"SELECT count(*) FROM {t}";
+            try { Console.WriteLine($"{t}: {cmd.ExecuteScalar()} filas"); } catch (Exception ex) { Console.WriteLine($"{t}: ERROR {ex.Message}"); }
+        }
+        return 0;
+    }
     case "papelera":
     {
         var ok = RecycleBin.TryQuery(out var b, out var n);
