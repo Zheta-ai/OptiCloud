@@ -42,6 +42,13 @@ internal static class Program
         Directory.CreateDirectory(dataDir);
         if (!File.Exists(configPath))
             File.WriteAllText(configPath, "# Configuración de Opticloud. Se puede editar desde Ajustes o a mano.\n" + ConfigLoader.Serialize(new OpticloudConfig()));
+        var logPath = Path.Combine(dataDir, "agent.log");
+        void Log(string m) { try { File.AppendAllText(logPath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} [{Environment.ProcessId}] {m}{Environment.NewLine}"); } catch { } }
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log("ERROR NO CONTROLADO: " + e.ExceptionObject);
+        // Si la base de datos está dañada, se aparta, se rescata lo legible y el índice se rehace (no se pierde historial ni confianza).
+        try { Opticloud.Core.Data.DbHealth.RecoverIfCorrupt(Path.Combine(dataDir, "opticloud.db"), Log); }
+        catch (Exception ex) { Log("No pude verificar/recuperar la base de datos: " + ex.Message); }
+
         var cfg = ConfigLoader.Load(configPath);
         ApplicationConfiguration.Initialize();
         using var ctx = new AgentContext(dataDir, configPath, cfg.Config, cfg.Error, selfTest);

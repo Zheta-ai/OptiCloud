@@ -151,6 +151,14 @@ switch (args[0])
         }
         return 0;
     }
+    case "recuperar":
+    {
+        // recuperar <db>   prueba de la recuperación automática (usar sobre una COPIA)
+        Console.WriteLine("quick_check: " + DbHealth.QuickCheck(args[1]));
+        Console.WriteLine(DbHealth.RecoverIfCorrupt(args[1], Console.WriteLine) ?? "Estaba sana: no se tocó.");
+        Console.WriteLine("quick_check nueva: " + DbHealth.QuickCheck(args[1]));
+        return 0;
+    }
     case "papelera":
     {
         var ok = RecycleBin.TryQuery(out var b, out var n);

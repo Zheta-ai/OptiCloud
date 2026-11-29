@@ -59,6 +59,13 @@ public partial class App : Application
         }
 
         Services.Init(data, config);
+
+        // Abrir Opticloud desde el acceso directo también arranca el agente de la bandeja si no está corriendo.
+        if (screenshots == null && System.Diagnostics.Process.GetProcessesByName("Opticloud.Agent").Length == 0)
+        {
+            var agent = Path.Combine(AppContext.BaseDirectory, "Opticloud.Agent.exe");
+            if (File.Exists(agent)) System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(agent) { UseShellExecute = false })?.Dispose();
+        }
         var w = new MainWindow(tab);
         MainWindow = w;
         w.Show();

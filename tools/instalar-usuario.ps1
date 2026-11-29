@@ -31,5 +31,17 @@ if ($ArranqueAutomatico) {
     & "$repo\src\Opticloud.Cli\bin\Release\net10.0-windows\Opticloud.Cli.exe" autostart register (Join-Path $dest 'Opticloud.Agent.exe')
 }
 
+# Accesos directos: Escritorio y menú Inicio (abren la ventana; la ventana arranca el agente si hace falta).
+$shell = New-Object -ComObject WScript.Shell
+foreach ($lnk in @([Environment]::GetFolderPath('Desktop'), (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'))) {
+    $s = $shell.CreateShortcut((Join-Path $lnk 'Opticloud.lnk'))
+    $s.TargetPath = Join-Path $dest 'Opticloud.UI.exe'
+    $s.WorkingDirectory = $dest
+    $s.IconLocation = (Join-Path $dest 'Opticloud.UI.exe') + ',0'
+    $s.Description = 'Opticloud: seguridad, orden y espacio'
+    $s.Save()
+}
+"Accesos directos creados en el Escritorio y en el menú Inicio"
+
 Start-Process (Join-Path $dest 'Opticloud.Agent.exe')
 "Opticloud instalado en $dest y en marcha. Datos en $data."

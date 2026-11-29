@@ -104,8 +104,22 @@ internal sealed class AgentContext : ApplicationContext
             foreach (var r in roots)
             {
                 if (IsRootPaused(r)) { Log($"Saltado {r}: modo silencio"); continue; }
-                var st = indexer.FullScan(r);
-                Log($"Índice {r}: {st.Entries} entradas en {st.ElapsedMs} ms ({indexer.LastErrors.Count} carpetas ilegibles)");
+                try
+                {
+                    var st = indexer.FullScan(r);
+                    Log($"Índice {r}: {st.Entries} entradas en {st.ElapsedMs} ms ({indexer.LastErrors.Count} carpetas ilegibles)");
+                }
+                catch (Exception ex)
+                {
+                    // Un error del índice (p. ej. base de datos dañada) no debe tumbar a Opticloud: se recupera al reiniciarlo.
+                    Log($"Error indexando {r}: {ex.Message}");
+                    if (ex is Microsoft.Data.Sqlite.SqliteException { SqliteErrorCode: 11 or 26 })
+                    {
+                        Log("La base de datos está dañada: se reparará automáticamente en el próximo arranque.");
+                        _ui.Post(_ => _tray.ShowBalloonTip(8000, "Opticloud", "Detecté daño en mi base de datos. Reinicia Opticloud (bandeja > Salir y ábrelo) para repararla; no se pierde tu historial.", ToolTipIcon.Warning), null);
+                        break;
+                    }
+                }
             }
             Log($"Reconciliación total: {sw.ElapsedMilliseconds} ms, {indexer.Count()} entradas");
             Native.SetThreadPriority(Native.GetCurrentThread(), Native.THREAD_MODE_BACKGROUND_END);
