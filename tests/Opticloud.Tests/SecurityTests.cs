@@ -273,6 +273,15 @@ public class SecurityTests
     }
 
     [Fact]
+    public void Servicios_por_usuario_con_sufijo_no_entran_en_la_linea_base()
+    {
+        // Hallazgo tras reiniciar: AarSvc_9e173 → AarSvc_a203a generaba 26 alertas falsas.
+        var items = new ServicesCollector(false).Collect([]);
+        Assert.DoesNotContain(items, i => System.Text.RegularExpressions.Regex.IsMatch(i.Key, @"^(AarSvc|CDPUserSvc|OneSyncSvc)_[0-9a-f]{4,6}$"));
+        Assert.Contains(items, i => i.Key.Equals("CDPUserSvc", StringComparison.OrdinalIgnoreCase)); // la plantilla sí
+    }
+
+    [Fact]
     public void Hosts_real_se_lee_sin_errores()
     {
         var errors = new List<string>();

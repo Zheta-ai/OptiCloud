@@ -187,6 +187,9 @@ public sealed class ServicesCollector(bool drivers) : IPersistenceCollector
             {
                 using var k = root.OpenSubKey(name);
                 if (k?.GetValue("Type") is not int type) continue;
+                // 0x80 = instancia por usuario (p. ej. AarSvc_a203a): su sufijo cambia en cada inicio de sesión.
+                // La persistencia real es la plantilla sin sufijo, que sí se vigila.
+                if ((type & 0x80) != 0) continue;
                 var isDriver = (type & 0x3) != 0;      // 1 kernel, 2 sistema de archivos
                 var isService = (type & 0x30) != 0;    // 0x10 propio, 0x20 compartido (0x50/0x60 por usuario)
                 if (drivers ? !isDriver : !isService) continue;
@@ -195,6 +198,9 @@ public sealed class ServicesCollector(bool drivers) : IPersistenceCollector
                 using (var p = k.OpenSubKey("Parameters"))
                     dll = p?.GetValue("ServiceDll", "", RegistryValueOptions.DoNotExpandEnvironmentNames)?.ToString() ?? "";
                 var value = dll.Length > 0 ? $"{image} | ServiceDll={dll}" : image;
+                // Drivers: algunos se reinstalan con nombre aleatorio en la misma carpeta (p. ej. el SDK de CPUID que usa iCUE).
+                // Se compara la carpeta; un driver que cambia de carpeta sí es un cambio.
+                if (drivers) value = Path.GetDirectoryName(image.Replace(@"\??\", "")) ?? image;
                 var display = k.GetValue("DisplayName")?.ToString() ?? name;
                 if (display.StartsWith('@')) display = name; // nombre localizado en recurso: usamos el nombre corto
                 list.Add(new PersistenceItem(Kind, name, value, CommandPath.ExtractExe(dll.Length > 0 ? dll : image), display));

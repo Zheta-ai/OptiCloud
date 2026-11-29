@@ -69,7 +69,8 @@ public sealed class PersistenceAnalyzer(LocationClassifier loc, Func<string, Sig
                 ? AlertLevel.Urgente : baseLevel == AlertLevel.Urgente ? AlertLevel.Urgente : AlertLevel.Revisar;
             Add(alerts, now, kind, level, mitre, $"Cambió. Antes: {Trim(old.Value)}. Ahora: {Trim(now.Value)}.", sig, cls, "cambio");
         }
-        foreach (var gone in diff.Removed)
+        // Instancias por usuario que quedaron en líneas base viejas (antes del arreglo): salen sin avisar.
+        foreach (var gone in diff.Removed.Where(g => !(kind == "service" && System.Text.RegularExpressions.Regex.IsMatch(g.Key, @"_[0-9a-f]{4,6}$"))))
             alerts.Add(new Alert($"persist.{kind}", AlertLevel.Info, $"Se quitó: {gone.Display}", $"Ya no existe {gone.Display}", gone.Key,
                 "Desapareció de la lista (desinstalación o limpieza).", FalsePositive.Alta, "Nada que hacer si lo quitaste tú.", mitre,
                 $"{kind} eliminado: {gone.Key}", $"persist|{kind}|removed|{gone.Key}", gone.TargetPath));

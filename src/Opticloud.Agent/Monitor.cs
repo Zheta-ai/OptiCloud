@@ -42,6 +42,10 @@ internal sealed class Monitor : IDisposable
         _thread = new Thread(Loop) { IsBackground = true, Name = "Opticloud.Monitor", Priority = ThreadPriority.BelowNormal };
     }
 
+    /// <summary>Diagnóstico: paso actual del ciclo y último ciclo completo (para el vigilante del agente).</summary>
+    public volatile string Step = "arranque";
+    public DateTime LastBeatUtc = DateTime.UtcNow;
+
     public void Start() => _thread.Start();
     public void ReviewNow() { _reviewNow = true; _wake.Set(); }
     public void UpdateConfig(OpticloudConfig cfg) { _cfg = cfg; _quiet = new QuietModeDetector(cfg.ModoSilencio); }
@@ -66,12 +70,12 @@ internal sealed class Monitor : IDisposable
                 var report = new SecurityReport();
 
                 // Lista de confianza cambiada desde la interfaz ("Es mío").
-                var rev = db.GetMeta("trust_rev");
+                Step = "confianza"; var rev = db.GetMeta("trust_rev");
                 if (rev != trustRev) { trustRev = rev; engine.ReloadTrust(); }
 
                 // Modo silencio + procesos nuevos (comparten la misma foto de procesos).
-                var procs = engine.RunProcesses(report, onlyNew: true);
-                var quiet = _quiet.Evaluate(procs.Select(p => (p.Name, p.Path)), QuietModeDetector.ScreenState(), QuietModeDetector.ForegroundProcessPath());
+                Step = "procesos"; var procs = engine.RunProcesses(report, onlyNew: true);
+                Step = "modo silencio"; var quiet = _quiet.Evaluate(procs.Select(p => (p.Name, p.Path)), QuietModeDetector.ScreenState(), QuietModeDetector.ForegroundProcessPath());
                 if (quiet.Quiet != lastQuiet.Quiet || quiet.Reason != lastQuiet.Reason)
                     _log(quiet.Quiet ? $"Modo silencio: {quiet.Reason}" : "Fin del modo silencio");
                 lastQuiet = quiet;
@@ -86,17 +90,17 @@ internal sealed class Monitor : IDisposable
                 }
                 else if (!quiet.Quiet)
                 {
-                    if (now >= nextNet) { engine.RunNetwork(report, procs); nextNet = now.AddSeconds(60); }
+                    Step = "red"; if (now >= nextNet) { engine.RunNetwork(report, procs); nextNet = now.AddSeconds(60); }
                     if (now >= nextPersist)
                     {
                         var sw = Stopwatch.StartNew();
-                        WithBackgroundPriority(() => { engine.RunPersistence(report); engine.RunDefender(report); });
+                        Step = "persistencia"; WithBackgroundPriority(() => { engine.RunPersistence(report); Step = "defender"; engine.RunDefender(report); });
                         nextPersist = now.AddMinutes(30);
                         _log($"Revisión de persistencia + Defender en {sw.ElapsedMilliseconds} ms");
                     }
                     if (now >= nextInbox)
                     {
-                        inboxPending = WithBackgroundPriority(() => CountInboxProposals(db));
+                        Step = "bandeja de entrada"; inboxPending = WithBackgroundPriority(() => CountInboxProposals(db));
                         db.SetMeta("inbox_pending", inboxPending.ToString());
                         nextInbox = now.AddMinutes(10);
                     }
@@ -105,7 +109,7 @@ internal sealed class Monitor : IDisposable
                     {
                         if (now >= nextMiner)
                         {
-                            gpu ??= new GpuSampler();
+                            Step = "minero (CPU/GPU)"; gpu ??= new GpuSampler();
                             report.Alerts.AddRange(engine.SampleResources(idle, gpu, now));
                             nextMiner = now.AddSeconds(10);
                         }
@@ -113,16 +117,17 @@ internal sealed class Monitor : IDisposable
                     else if (gpu != null) { gpu.Dispose(); gpu = null; } // libera el contador de GPU mientras usas la PC
                 }
 
-                var fresh = engine.Persist(report, _cfg.General.ModoAprendizaje);
+                Step = "guardar alertas"; var fresh = engine.Persist(report, _cfg.General.ModoAprendizaje);
                 if (fresh.Count > 0) _log($"{fresh.Count} alerta(s) nueva(s): {string.Join(" | ", fresh.Select(a => a.Title))}");
                 var toasts = policy.Decide(fresh, now, quiet.Quiet);
                 if (toasts.Count > 0) _onToasts(toasts);
 
-                var (urg, rev2) = engine.Store.OpenCounts();
+                Step = "estado"; var (urg, rev2) = engine.Store.OpenCounts();
                 var expired = QuarantineExpiredCount(db);
                 _onStatus(new MonitorStatus(quiet, urg, rev2, expired, inboxPending));
             }
             catch (Exception ex) { _log("Monitor: " + ex); }
+            Step = "espera"; LastBeatUtc = DateTime.UtcNow;
             _wake.Wait(TimeSpan.FromSeconds(5));
             _wake.Reset();
         }

@@ -33,6 +33,14 @@ public sealed class SecurityStore
                 kind TEXT NOT NULL, value TEXT NOT NULL COLLATE NOCASE, scope INTEGER NOT NULL, note TEXT NOT NULL, created INTEGER NOT NULL,
                 PRIMARY KEY(kind, value, scope));
             """);
+
+        // v2 (2026-11-28): cambió el formato de drivers (carpeta), puertos (sin PID) y DNS (sin %índice).
+        // Se rehace la línea base de esos tipos para no generar cientos de "cambios" falsos.
+        if (_db.GetMeta("baseline_ver") != "2")
+        {
+            _db.Exec("DELETE FROM sec_baseline WHERE kind IN ('driver','listen','netcfg','service'); DELETE FROM sec_baseline_kinds WHERE kind IN ('driver','listen','netcfg','service');");
+            _db.SetMeta("baseline_ver", "2");
+        }
     }
 
     // ---------- Línea base ----------

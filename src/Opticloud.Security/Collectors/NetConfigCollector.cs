@@ -30,7 +30,8 @@ public sealed class NetConfigCollector(string? hostsPath = null) : IPersistenceC
         {
             foreach (var ni in NetworkInterface.GetAllNetworkInterfaces().Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback))
             {
-                var dns = string.Join(",", ni.GetIPProperties().DnsAddresses.Select(a => a.ToString()).OrderBy(s => s));
+                // Sin el "%n" de IPv6: es el índice de interfaz y cambia al reiniciar.
+                var dns = string.Join(",", ni.GetIPProperties().DnsAddresses.Select(a => a.ToString().Split('%')[0]).Distinct().OrderBy(s => s));
                 if (dns.Length == 0) continue;
                 list.Add(new PersistenceItem(Kind, "dns:" + ni.Name, dns, null, $"DNS de {ni.Name}: {dns}"));
             }

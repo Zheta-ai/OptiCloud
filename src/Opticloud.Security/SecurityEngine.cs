@@ -111,9 +111,10 @@ public sealed class SecurityEngine
         procs ??= ProcessSnapshot.Take(withCommandLine: false);
         var pidPath = procs.GroupBy(p => p.Pid).ToDictionary(g => g.Key, g => g.First().Path);
         // Procesos de SYSTEM sin ruta visible: si son servicios, la ruta sale del registro de servicios.
+        // svchost: se identifica por los servicios que aloja (el PID cambia en cada arranque).
         foreach (var (pid, svc) in ServicePids.Map())
-            if (pidPath.GetValueOrDefault(pid) == null && svc.ImagePath != null && !svc.ImagePath.EndsWith("svchost.exe", StringComparison.OrdinalIgnoreCase))
-                pidPath[pid] = svc.ImagePath;
+            if (pidPath.GetValueOrDefault(pid) == null && svc.ImagePath != null)
+                pidPath[pid] = svc.ImagePath.EndsWith("svchost.exe", StringComparison.OrdinalIgnoreCase) ? $"servicio:{svc.Names}" : svc.ImagePath;
         var conns = ConnectionTable.Take();
         var na = new NetworkAnalyzer(_loc, _verify, _trust);
         var listen = NetworkAnalyzer.ListenItems(conns, pidPath);

@@ -11,7 +11,8 @@ public sealed class NetworkAnalyzer(LocationClassifier loc, Func<string, Signatu
         return conns.Where(c => c.Proto == "TCP" && c.State == TcpState.Listen)
             .Select(c =>
             {
-                var path = pidPath.GetValueOrDefault(c.Pid) ?? (c.Pid == 4 ? "System" : $"pid:{c.Pid}");
+                // Sin ruta visible (proceso protegido) no se usa el PID: cambia en cada arranque y daría "puertos nuevos" falsos.
+                var path = pidPath.GetValueOrDefault(c.Pid) ?? (c.Pid == 4 ? "System" : "proceso protegido");
                 var exe = path.Contains('\\') ? Path.GetFileName(path) : path;
                 var port = c.LocalPort >= 49152 ? "dinámico" : c.LocalPort.ToString();
                 var scope = ConnectionTable.IsLoopback(c.Local) ? "solo-local" : "red";
@@ -37,7 +38,8 @@ public sealed class NetworkAnalyzer(LocationClassifier loc, Func<string, Signatu
                 if (cls == LocationClass.Sistema || it.TargetPath == null) continue;
                 lvl = sig?.IsValid == true ? AlertLevel.Info : AlertLevel.Revisar;
             }
-            else lvl = !onNetwork ? AlertLevel.Info : sig?.IsValid == true ? AlertLevel.Revisar : AlertLevel.Urgente;
+            // Urgente solo si hay un ejecutable verificable y NO está firmado; si no se pudo identificar, Info (no se inventa gravedad).
+            else lvl = !onNetwork || sig == null ? AlertLevel.Info : sig.IsValid ? AlertLevel.Revisar : AlertLevel.Urgente;
 
             var a = new Alert("net.listen", lvl,
                 diff.FirstRun ? $"Expuesto a la red: {it.Display}" : $"Nuevo puerto abierto: {it.Display}",

@@ -32,6 +32,8 @@ internal sealed class AgentContext : ApplicationContext
     private SearchForm? _form;
     private volatile bool _quiet;
     private bool _hotkeyOk;
+    private volatile bool _stallReported;
+    private readonly System.Threading.Timer _watchdog;
     private string _lastTip = "";
     private string? _balloonTab;
 
@@ -44,7 +46,9 @@ internal sealed class AgentContext : ApplicationContext
         _logPath = Path.Combine(dataDir, "agent.log");
         _ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
         var dbPath = Path.Combine(dataDir, "opticloud.db");
+        Log($"Arranque: Windows lleva {Environment.TickCount64 / 1000} s encendido; datos en {dataDir}");
         if (configError != null) Log(configError);
+        Log("Arranque: abriendo base de datos");
 
         // Índice: conexión de escritura propia del hilo del vigilante.
         var writeDb = new OpticloudDb(dbPath);
@@ -53,6 +57,7 @@ internal sealed class AgentContext : ApplicationContext
         _watcher = new IndexWatcher(indexer, roots) { IsRootPaused = IsRootPaused };
         _watcher.Log += Log;
 
+        Log("Arranque: vigilante de archivos listo");
         _readDb = new OpticloudDb(dbPath);
         _search = new SearchService(_readDb);
 
@@ -72,6 +77,7 @@ internal sealed class AgentContext : ApplicationContext
         _tray.DoubleClick += (_, _) => OpenUi(null);
         _tray.BalloonTipClicked += (_, _) => OpenUi(_balloonTab);
 
+        Log("Arranque: bandeja lista");
         // Atajo global.
         _hotkeyWindow = new HotkeyWindow(ShowSearch);
         RegisterHotkey();
@@ -79,6 +85,7 @@ internal sealed class AgentContext : ApplicationContext
         // Monitor de seguridad (hilo propio).
         _monitor = new Monitor(dbPath, cfg, Log, toasts => _ui.Post(_ => ShowToasts(toasts), null), st => _ui.Post(_ => ApplyStatus(st), null));
         _monitor.Start();
+        _watchdog = new System.Threading.Timer(Watchdog, null, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1));
 
         // Recarga de configuración cuando la interfaz (o tú) guardan config.toml.
         if (Directory.Exists(Path.GetDirectoryName(configPath)))
@@ -229,9 +236,31 @@ internal sealed class AgentContext : ApplicationContext
         _form.ShowCentered();
     }
 
+    private static readonly object LogLock = new();
+
     private void Log(string msg)
     {
-        try { File.AppendAllText(_logPath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} {msg}{Environment.NewLine}"); } catch { }
+        var line = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} [{Environment.ProcessId}] {msg}{Environment.NewLine}";
+        lock (LogLock)
+        {
+            try { File.AppendAllText(_logPath, line); }
+            catch (Exception ex)
+            {
+                // Si el log principal falla, se anota en %TEMP% para poder diagnosticarlo.
+                try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "opticloud-agent-fallback.log"), line.TrimEnd() + $"  (log principal falló: {ex.Message}){Environment.NewLine}"); } catch { }
+            }
+        }
+    }
+
+    /// <summary>Vigilante: si el monitor no completa un ciclo en 3 min, deja constancia del paso en que se trabó.</summary>
+    private void Watchdog(object? _)
+    {
+        var stalled = DateTime.UtcNow - _monitor.LastBeatUtc;
+        if (stalled < TimeSpan.FromMinutes(3)) { _stallReported = false; return; }
+        if (_stallReported) return;
+        _stallReported = true;
+        Log($"VIGILANTE: el monitor no completa un ciclo desde hace {stalled.TotalMinutes:0} min (paso: {_monitor.Step}).");
+        _ui.Post(_ => { _tray.Icon = _icons.For(TrayState.Revisar); _tray.Text = $"Opticloud — el monitor no responde ({_monitor.Step})"; }, null);
     }
 
     private void SelfTest()
@@ -257,6 +286,7 @@ internal sealed class AgentContext : ApplicationContext
     protected override void ExitThreadCore()
     {
         Native.UnregisterHotKey(_hotkeyWindow.Handle, HotkeyId);
+        _watchdog.Dispose();
         _configWatcher?.Dispose();
         _monitor.Dispose();
         _watcher.Dispose();
