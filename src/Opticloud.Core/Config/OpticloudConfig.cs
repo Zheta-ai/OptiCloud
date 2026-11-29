@@ -106,6 +106,13 @@ public sealed class OrdenConfig
     public string DestinoImagenes { get; set; } = @"%USERPROFILE%\Pictures";
 
     public string CarpetaUniversidad { get; set; } = @"D:\Universidad";
+
+    /// <summary>"Organizar por disco": carpetas de C: que se revisan.</summary>
+    public List<string> FuentesOrganizar { get; set; } = [@"%USERPROFILE%\Downloads", @"%USERPROFILE%\Desktop", @"%USERPROFILE%\Documents"];
+    public string DestinoCertificados { get; set; } = @"D:\Certrificados";
+    public string DestinoProyectosReaper { get; set; } = @"E:\Proyectos REAPER";
+    /// <summary>Espacio que siempre se deja libre en el disco de destino.</summary>
+    public int ReservaLibreMb { get; set; } = 1024;
     /// <summary>Nombre exacto de la carpeta del semestre en curso (hoy con el typo original).</summary>
     public string SemestreActual { get; set; } = "5to Sesmetre";
 

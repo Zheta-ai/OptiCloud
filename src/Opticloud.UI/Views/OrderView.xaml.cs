@@ -48,6 +48,24 @@ public partial class OrderView : UserControl
         return engine.Simulate(inbox);
     }
 
+    /// <summary>Recorre Descargas, Escritorio y Documentos y propone llevar la U y certificados a D: y la música a E:.</summary>
+    private async void Drives(object s, RoutedEventArgs e)
+    {
+        ShowProposals();
+        DrivesBtn.IsEnabled = false;
+        Status.Text = "Reconociendo archivos en " + string.Join(", ", Services.Config.Orden.FuentesOrganizar.Select(PathUtil.Normalize)) + "… (solo lectura)";
+        try
+        {
+            var plan = await Task.Run(() => new DriveOrganizer(Services.Config.Orden, Services.Zones(), Services.ReaperUnits(), ProcessProbe.IsReaperRunning).Simulate());
+            Proposals.Show(plan);
+            var moves = plan.Actions.Count(a => a.Kind == ActionKind.Move);
+            Status.Text = $"{moves} archivo(s) o proyecto(s) para llevar a su disco, {plan.Actions.Count - moves} aviso(s). " +
+                          "Entre discos se copia, se verifica y recién entonces se borra el original. Nada se ha tocado.";
+        }
+        catch (Exception ex) { Status.Text = "Error: " + ex.Message; }
+        finally { DrivesBtn.IsEnabled = true; }
+    }
+
     private async void Dates(object s, RoutedEventArgs e)
     {
         ShowProposals();

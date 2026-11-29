@@ -240,7 +240,9 @@ public sealed class InboxRulesEngine
 
     // ---------- Materias ----------
 
-    private Dictionary<string, HashSet<string>> LoadMaterias()
+    private Dictionary<string, HashSet<string>> LoadMaterias() => LoadMaterias(_cfg);
+
+    internal static Dictionary<string, HashSet<string>> LoadMaterias(OrdenConfig _cfg)
     {
         var result = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
         var semester = Path.Combine(Expand(_cfg.CarpetaUniversidad), _cfg.SemestreActual);
@@ -259,7 +261,7 @@ public sealed class InboxRulesEngine
         return result;
     }
 
-    private static (string? Materia, List<string> Hits) GuessMateria(string fileName, Dictionary<string, HashSet<string>> materias)
+    internal static (string? Materia, List<string> Hits) GuessMateria(string fileName, Dictionary<string, HashSet<string>> materias)
     {
         var words = Words(Path.GetFileNameWithoutExtension(fileName)).ToList();
         var scored = materias.Select(kv => (kv.Key, Hits: kv.Value.Where(k => words.Any(w => w == k || (k.Length >= 5 && w.StartsWith(k)))).ToList()))
@@ -269,5 +271,5 @@ public sealed class InboxRulesEngine
         return (scored[0].Key, scored[0].Hits);
     }
 
-    private static IEnumerable<string> Words(string s) => Regex.Matches(PathUtil.Fold(s), "[a-z]+").Select(m => m.Value);
+    internal static IEnumerable<string> Words(string s) => Regex.Matches(PathUtil.Fold(s), "[a-z]+").Select(m => m.Value);
 }

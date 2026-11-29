@@ -159,6 +159,18 @@ switch (args[0])
         Console.WriteLine("quick_check nueva: " + DbHealth.QuickCheck(args[1]));
         return 0;
     }
+    case "organizar":
+    {
+        // Simulación de "Organizar por disco" con la configuración por defecto (solo lectura).
+        var cfg = new OpticloudConfig();
+        var loose = cfg.Orden.BandejasEntrada.Concat([@"%USERPROFILE%\Documents", @"%USERPROFILE%\Music"]).Select(Opticloud.Core.Util.PathUtil.Normalize);
+        var units = ReaperAnalyzer.FindUnits(cfg.Indice.CarpetasMusica.Concat(cfg.Orden.FuentesOrganizar).Select(Opticloud.Core.Util.PathUtil.Normalize).Where(Directory.Exists), loose);
+        var plan = new Opticloud.Core.Rules.DriveOrganizer(cfg.Orden, Opticloud.Core.Zones.ZoneGuard.CreateDefault(cfg, AppContext.BaseDirectory), units, ProcessProbe.IsReaperRunning).Simulate();
+        foreach (var g in plan.Actions.GroupBy(a => (a.Kind, a.RuleId)).OrderBy(g => g.Key.RuleId))
+            Console.WriteLine($"{g.Key.Kind,-6} {g.Key.RuleId,-26} {g.Count(),4}  {Plan.FormatBytes(g.Sum(a => a.SizeBytes)),9}   ej.: {Path.GetFileName(g.First().Source.TrimEnd('\\'))} → {g.First().Destination}");
+        foreach (var n in plan.Notes) Console.WriteLine("nota: " + n);
+        return 0;
+    }
     case "papelera":
     {
         var ok = RecycleBin.TryQuery(out var b, out var n);
