@@ -216,6 +216,16 @@ switch (args[0])
         foreach (var m in r.Messages) Console.WriteLine("  " + m);
         return 0;
     }
+    case "escritorio":
+    {
+        var cfg = new OpticloudConfig();
+        var desk = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        var games = cfg.ModoSilencio.CarpetasJuegos.Concat(Opticloud.Core.Zones.GameLibraryLocator.FindLibraries()).Select(Opticloud.Core.Util.PathUtil.Normalize).ToList();
+        var plan = new Opticloud.Core.Rules.DesktopOrganizer(cfg.Orden, Opticloud.Core.Zones.ZoneGuard.CreateDefault(cfg, AppContext.BaseDirectory), new RegistryInstalledPrograms(),
+            ReaperAnalyzer.FindUnits([desk], []), ProcessProbe.IsReaperRunning, games).Simulate(desk);
+        foreach (var a in plan.Actions.OrderBy(a => a.Destination)) Console.WriteLine($"{Path.GetFileName(a.Source.TrimEnd('\\')),-40} → {a.Destination}");
+        return 0;
+    }
     case "papelera":
     {
         var ok = RecycleBin.TryQuery(out var b, out var n);

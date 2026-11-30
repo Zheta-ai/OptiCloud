@@ -16,10 +16,10 @@ public partial class ProposalsPanel : UserControl
     public ProposalsPanel() => InitializeComponent();
 
     /// <summary>Las propuestas llegan SIN marcar, salvo que <paramref name="preselectLowRisk"/> marque las de riesgo bajo.</summary>
-    public void Show(Plan plan, bool preselectLowRisk = false)
+    public void Show(Plan plan, bool preselectLowRisk = false, bool preselectAll = false)
     {
         _plan = plan;
-        _rows = plan.Actions.Select(a => new ProposalRow(a, preselectLowRisk && a.Risk == Risk.Bajo &&
+        _rows = plan.Actions.Select(a => new ProposalRow(a, (preselectAll || (preselectLowRisk && a.Risk == Risk.Bajo)) &&
             a.Kind is ActionKind.Move or ActionKind.Rename or ActionKind.Quarantine or ActionKind.DeleteRegenerable)).ToList();
         List.ItemsSource = _rows;
         Notes.Text = string.Join("\n", plan.Notes);
@@ -50,7 +50,10 @@ public partial class ProposalsPanel : UserControl
         win.ShowDialog();
     }
 
-    private async void Apply(object s, RoutedEventArgs e)
+    private async void Apply(object s, RoutedEventArgs e) => await ApplyAsync();
+
+    /// <summary>Aplica lo marcado tras la confirmación con resumen (también lo usa el botón de un clic).</summary>
+    public async Task ApplyAsync()
     {
         var sel = _rows.Where(r => r.Selected && r.Actionable).Select(r => r.Action).ToList();
         if (sel.Count == 0 || _plan == null) return;

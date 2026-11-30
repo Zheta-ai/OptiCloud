@@ -66,6 +66,29 @@ public partial class OrderView : UserControl
         finally { DrivesBtn.IsEnabled = true; }
     }
 
+    /// <summary>Un clic: analiza el Escritorio, marca todo y pide UNA confirmación con el resumen antes de aplicar.</summary>
+    private async void TidyDesktop(object s, RoutedEventArgs e)
+    {
+        ShowProposals();
+        DesktopBtn.IsEnabled = false;
+        var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        Status.Text = "Analizando el Escritorio…";
+        try
+        {
+            var cfg = Services.Config;
+            var gameDirs = cfg.ModoSilencio.CarpetasJuegos.Select(PathUtil.Normalize)
+                .Concat(Opticloud.Core.Zones.GameLibraryLocator.FindLibraries().Select(PathUtil.Normalize)).ToList();
+            var plan = await Task.Run(() => new DesktopOrganizer(cfg.Orden, Services.Zones(), new RegistryInstalledPrograms(), Services.ReaperUnits(),
+                ProcessProbe.IsReaperRunning, gameDirs).Simulate(desktop));
+            if (!plan.Actions.Any(a => a.Kind != ActionKind.Flag)) { Proposals.Show(plan); Status.Text = "El Escritorio ya está ordenado."; return; }
+            Proposals.Show(plan, preselectAll: true);
+            Status.Text = $"{plan.Actions.Count} cosa(s) para ordenar en el Escritorio. Revisa el resumen y confirma.";
+            await Proposals.ApplyAsync(); // muestra la confirmación; si dices que no, no se toca nada
+        }
+        catch (Exception ex) { Status.Text = "Error: " + ex.Message; }
+        finally { DesktopBtn.IsEnabled = true; }
+    }
+
     private async void Dates(object s, RoutedEventArgs e)
     {
         ShowProposals();

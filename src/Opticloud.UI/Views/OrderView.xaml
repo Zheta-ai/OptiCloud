@@ -9,6 +9,7 @@
                 <ComboBox x:Name="Inbox" Width="260" Margin="0,0,8,0"/>
                 <Button x:Name="AnalyzeBtn" Content="Analizar bandeja" Click="Analyze"/>
                 <Button x:Name="DrivesBtn" Content="Organizar por disco" Click="Drives" FontWeight="SemiBold"/>
+                <Button x:Name="DesktopBtn" Content="Ordenar Escritorio" Click="TidyDesktop" FontWeight="SemiBold"/>
                 <Button Content="Fechas en entregas de la U" Click="Dates"/>
                 <Button x:Name="ReaperBtn" Content="Proyectos REAPER" Click="Reaper"/>
             </StackPanel>
