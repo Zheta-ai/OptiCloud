@@ -1,0 +1,38 @@
+MIT License
+
+Copyright (c) 2026 Los autores de Opticloud
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+EXCEPTION / EXCEPCIÓN — THIRD-PARTY ARTWORK / ARTE DE TERCEROS
+
+The images in the `assets/` folder (including `assets/icono-original.jpg`,
+`assets/opticloud.ico` and `assets/ui/*`) are NOT part of the Software licensed
+above. They are third-party artwork owned by their respective creators, are not
+owned by the authors of Opticloud, and are included only as part of a personal,
+non-commercial experiment. If you reuse this project, replace them with your own
+artwork or with artwork whose license allows it.
+
+Las imágenes de la carpeta `assets/` (incluidas `assets/icono-original.jpg`,
+`assets/opticloud.ico` y `assets/ui/*`) NO forman parte del Software licenciado
+arriba. Son arte de terceros, pertenecen a sus respectivos autores, no son de los
+autores de Opticloud y se incluyen solo como parte de un experimento personal y
+sin fines comerciales. Si reutilizas este proyecto, reemplázalas por arte propio
+o por arte cuya licencia lo permita.
