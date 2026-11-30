@@ -10,3 +10,6 @@ _sandbox/
 artifacts/
 dist/
 src/Opticloud.Setup/payload.zip
+# Datos de la PC de Seba: no se publican
+PROGRESO.md
+docs/INFORME_FASE0.md

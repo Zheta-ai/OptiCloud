@@ -29,7 +29,7 @@ El **código** es [MIT](LICENSE): puedes usarlo, modificarlo y redistribuirlo li
 
 Las **imágenes** (el ícono y las ilustraciones de la interfaz, en `assets/`) **no son mías**: son arte de terceros que pertenece a sus autores y están aquí solo como parte de este experimento, sin fines comerciales. **No están cubiertas por la licencia MIT.** Si reutilizas el proyecto, cámbialas por arte propio o con una licencia que lo permita. Si eres autor de alguna y quieres que la quite, abre un *issue* y la retiro.
 
-Estado del desarrollo: ver [PROGRESO.md](PROGRESO.md).
+El diseño del proyecto está en [docs/DISENO_FASE1.md](docs/DISENO_FASE1.md).
 
 ## Estructura
 
