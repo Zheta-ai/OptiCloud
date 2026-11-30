@@ -8,3 +8,5 @@ _sandbox/
 *.db-wal
 *.db-shm
 artifacts/
+dist/
+src/Opticloud.Setup/payload.zip

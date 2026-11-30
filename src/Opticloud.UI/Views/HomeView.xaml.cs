@@ -18,7 +18,7 @@ public partial class HomeView : UserControl
     {
         if (Services.Db == null) return;
         var h = DateTime.Now.Hour;
-        Greeting.Text = (h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches") + ", Seba";
+        Greeting.Text = (h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches") + $", {Opticloud.Core.Sys.UserName.First()}";
 
         var store = new SecurityStore(Services.Db);
         var (urg, rev) = store.OpenCounts();

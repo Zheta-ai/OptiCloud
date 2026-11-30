@@ -27,7 +27,7 @@
                     <TextBlock Grid.Row="1" Text="Atajo del buscador" VerticalAlignment="Center"/>
                     <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Margin="0,4">
                         <TextBox x:Name="Hotkey" Width="200"/>
-                        <TextBlock Style="{StaticResource Dim}" Margin="10,0" VerticalAlignment="Center" Text="Ctrl+Alt+Espacio está ocupado en tu PC. Libres: Ctrl+Alt+F, Ctrl+Shift+Space, Win+Alt+Space."/>
+                        <TextBlock Style="{StaticResource Dim}" Margin="10,0" VerticalAlignment="Center" Text="Ejemplos: Ctrl+Alt+F, Ctrl+Shift+Space, Win+Alt+Space. Si otro programa ya lo usa, el icono de la bandeja te avisa."/>
                     </StackPanel>
                     <TextBlock Grid.Row="2" Text="Modo aprendizaje (MITRE)" VerticalAlignment="Center"/>
                     <CheckBox Grid.Row="2" Grid.Column="1" x:Name="Learning" Margin="0,4"/>
