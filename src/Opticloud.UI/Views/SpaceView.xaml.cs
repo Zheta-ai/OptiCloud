@@ -180,6 +180,34 @@ public partial class SpaceView : UserControl
         Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = true })?.Dispose();
     }
 
+    /// <summary>Restos que deja el desinstalador de Riot (VALORANT, LoL): a cuarentena, solo si el juego ya no está instalado.</summary>
+    private async void RiotCleanup(object s, RoutedEventArgs e)
+    {
+        RiotBtn.IsEnabled = false;
+        try
+        {
+            var found = await Task.Run(() => RiotLeftovers.Find(new RegistryInstalledPrograms()));
+            if (found.Count == 0)
+            {
+                MessageBox.Show(Window.GetWindow(this), "No hay restos de juegos de Riot desinstalados.\n(Si el juego sigue instalado o abierto, primero desinstálalo.)", "Restos de Riot");
+                return;
+            }
+            var movable = found.Where(f => !f.NeedsAdmin).ToList();
+            var admin = found.Where(f => f.NeedsAdmin).ToList();
+            var msg = string.Join("\n", movable.Select(f => $"• {f.Product}: {f.Path} ({Plan.FormatBytes(f.Size)})"));
+            if (admin.Count > 0) msg += "\n\nNecesitan permisos de administrador (no los toco):\n" + string.Join("\n", admin.Select(f => $"• {f.Path} ({Plan.FormatBytes(f.Size)})"));
+            if (movable.Count == 0) { MessageBox.Show(Window.GetWindow(this), msg, "Restos de Riot"); return; }
+            if (MessageBox.Show(Window.GetWindow(this), $"Restos de juegos ya desinstalados:\n\n{msg}\n\nVan a la cuarentena ({Services.Config.Cuarentena.Dias} días, se pueden restaurar). ¿Continuar?",
+                    "Restos de Riot", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            var actions = movable.Select(f => new ProposedAction(ActionKind.Quarantine, f.Path, null, "riot.restos",
+                $"Restos de {f.Product} tras desinstalarlo", Risk.Bajo, true, f.Size)).ToList();
+            var r = await Task.Run(() => { using var db = Services.OpenDb(); return Services.Executor(db).Execute("Restos de Riot", actions); });
+            MessageBox.Show(Window.GetWindow(this), $"Hechas: {r.Done} · Omitidas: {r.Skipped} · Fallidas: {r.Failed}\n\n" + string.Join("\n", r.Messages), "Restos de Riot");
+            LoadQuarantine(); RefreshAccounting();
+        }
+        finally { RiotBtn.IsEnabled = true; }
+    }
+
     private void UninstallGame(object s, RoutedEventArgs e)
     {
         if (Games.SelectedItem == null) return;

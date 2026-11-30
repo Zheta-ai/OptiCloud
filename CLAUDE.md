@@ -35,6 +35,7 @@ Hablar en español, directo, sin relleno ni halagos. No inventar datos del siste
 - **Reglas automáticas apagadas por defecto,** activables una por una; todo lo que hagan queda en el historial con deshacer.
 - **100% local.** Sin telemetría, sin subir archivos ni nombres. Única excepción opcional y apagada: consultar en VirusTotal el **hash** (nunca el archivo) con la API key de Seba.
 - **Zonas solo-lectura (analiza y reporta, nunca mueve/borra):** `C:\Windows`, `Program Files`, `ProgramData` (salvo cachés aprobadas), carpetas de juegos/launchers (Steam, Epic, Riot…), drivers y la carpeta de la propia app.
+  - **Única excepción (pedida por Seba el 2026-11-30):** restos de juegos de **Riot** (VALORANT, LoL) que su desinstalador deja atrás. Solo si el juego ya no figura como instalado y no está corriendo, se verifica otra vez al ejecutar y siempre va a cuarentena. Nada en Program Files (requiere admin). No se extiende a otros juegos.
 - **OneDrive:** no leer ni hashear archivos solo-nube (fuerza descarga). Avisar que mover/borrar en carpetas sincronizadas se replica en la nube.
 
 ## REAPER: regla especial (crítica)

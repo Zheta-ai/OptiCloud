@@ -35,6 +35,7 @@
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                         <Button Content="Cargar" Click="LoadPrograms"/>
                         <Button x:Name="UninstallBtn" Content="Desinstalar seleccionado…" Click="Uninstall"/>
+                        <Button x:Name="RiotBtn" Content="Limpiar restos de Riot" Click="RiotCleanup"/>
                         <TextBlock Style="{StaticResource Dim}" VerticalAlignment="Center" Text="Último uso según UserAssist; si no hay dato, lo digo. Se desinstala solo con el desinstalador oficial."/>
                     </StackPanel>
                     <ListView x:Name="Programs" Grid.Row="1">

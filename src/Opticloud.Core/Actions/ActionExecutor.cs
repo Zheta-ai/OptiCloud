@@ -34,6 +34,8 @@ public sealed class ExecutorContext
     /// <summary>Carpeta de cuarentena para una ruta (por defecto &lt;unidad&gt;:\.opticloud-cuarentena). Debe estar en la MISMA unidad.</summary>
     public Func<string, string> QuarantineRootFor { get; init; } = p => Path.Combine(Path.GetPathRoot(Path.GetFullPath(p))!, ".opticloud-cuarentena");
     public Func<DateTime> Clock { get; init; } = () => DateTime.UtcNow;
+    /// <summary>Verificación de restos de Riot al ejecutar (por defecto: registro real; en tests se inyecta).</summary>
+    public Func<string, bool> RiotLeftoverCheck { get; init; } = p => Sys.RiotLeftovers.IsVerifiedLeftover(p, new Sys.RegistryInstalledPrograms());
 }
 
 /// <summary>
@@ -199,6 +201,10 @@ public sealed class ActionExecutor
             if (_ctx.Zones.IsReadOnly(src, out var why0)) return $"zona protegida ({why0})";
             return null;
         }
+
+        // Única excepción a las zonas de juegos: restos verificados de Riot, siempre a cuarentena.
+        if (a.RuleId == "riot.restos")
+            return a.Kind == ActionKind.Quarantine && _ctx.RiotLeftoverCheck(src) ? null : "ya no es un resto verificado de un juego de Riot desinstalado";
 
         if (_ctx.Zones.IsProtected(src, out var why)) return $"zona protegida ({why})";
 
