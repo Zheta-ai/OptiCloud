@@ -17,6 +17,8 @@
 
   <ItemGroup>
     <Resource Include="..\..\assets\opticloud.ico" Link="opticloud.ico" />
+    <Resource Include="..\..\assets\ui\kirara-manga.jpg" Link="kirara-manga.jpg" />
+    <Resource Include="..\..\assets\ui\kirara-color.jpg" Link="kirara-color.jpg" />
   </ItemGroup>
 
   <ItemGroup>

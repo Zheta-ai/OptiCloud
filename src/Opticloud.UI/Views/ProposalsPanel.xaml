@@ -23,7 +23,11 @@
                     <GridViewColumn Header="Tamaño" Width="80" DisplayMemberBinding="{Binding Size}"/>
                     <GridViewColumn Header="Riesgo" Width="150">
                         <GridViewColumn.CellTemplate>
-                            <DataTemplate><TextBlock Text="{Binding Risk}" Foreground="{Binding RiskBrush}"/></DataTemplate>
+                            <DataTemplate>
+                                <Border Background="{Binding RiskBrush}" BorderBrush="{Binding RiskBorder}" BorderThickness="1" CornerRadius="9" Padding="8,1" HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding Risk}" Foreground="{StaticResource Ice}" FontSize="11.5"/>
+                                </Border>
+                            </DataTemplate>
                         </GridViewColumn.CellTemplate>
                     </GridViewColumn>
                     <GridViewColumn Header="Destino / por qué" Width="520">

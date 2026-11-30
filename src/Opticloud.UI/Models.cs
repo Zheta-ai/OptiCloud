@@ -40,12 +40,14 @@ public sealed class ProposalRow : Notify
     public string Risk => Action.Risk.ToString() + (Action.Reversible ? " · reversible" : " · NO reversible");
     public string Reason => Action.Reason + (Action.Consequence != null ? "  →  " + Action.Consequence : "");
     public bool Actionable => Action.Kind is ActionKind.Move or ActionKind.Rename or ActionKind.Quarantine or ActionKind.DeleteRegenerable;
+    /// <summary>Etiqueta de riesgo: fondo según nivel y texto claro siempre (el carmesí no se usa como texto: poco contraste).</summary>
     public Brush RiskBrush => Action.Risk switch
     {
-        Core.Plans.Risk.Bajo => (Brush)App.Current.Resources["Ok"],
-        Core.Plans.Risk.Medio => (Brush)App.Current.Resources["Revisar"],
-        _ => (Brush)App.Current.Resources["Urgente"],
+        Core.Plans.Risk.Bajo => Brushes.Transparent,
+        Core.Plans.Risk.Medio => (Brush)App.Current.Resources["Navy"],
+        _ => (Brush)App.Current.Resources["Crimson"],
     };
+    public Brush RiskBorder => Action.Risk == Core.Plans.Risk.Bajo ? (Brush)App.Current.Resources["Steel"] : RiskBrush;
 }
 
 public sealed class AlertRow
@@ -53,6 +55,8 @@ public sealed class AlertRow
     public required Security.SecurityStore.StoredAlert A { get; init; }
     public string Level => A.Level.ToString().ToUpperInvariant();
     public Brush LevelBrush => (Brush)App.Current.Resources[A.Level switch { Security.AlertLevel.Urgente => "Urgente", Security.AlertLevel.Revisar => "Revisar", _ => "Info" }];
+    /// <summary>Texto de la etiqueta: claro sobre carmesí/acero, oscuro sobre hielo (contraste suficiente en los tres).</summary>
+    public Brush LevelText => (Brush)App.Current.Resources[A.Level == Security.AlertLevel.Revisar ? "Void" : "Ice"];
     public string Title => A.Title;
     public string Body => A.Body.Contains('\n') ? A.Body[(A.Body.IndexOf('\n') + 1)..] : A.Body;
     public string When => A.CreatedUtc.ToLocalTime().ToString("dd/MM HH:mm");

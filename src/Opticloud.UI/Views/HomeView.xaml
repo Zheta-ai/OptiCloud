@@ -3,43 +3,87 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel>
-            <TextBlock Text="Inicio" Style="{StaticResource H1}"/>
-            <TextBlock x:Name="Greeting" Style="{StaticResource Dim}" Margin="0,-6,0,16"/>
+            <!-- Banner: entra una sola vez al abrir -->
+            <Border x:Name="Hero" CornerRadius="12" Height="230" Margin="0,0,14,16" ClipToBounds="True" Opacity="0">
+                <Border.RenderTransform><TranslateTransform x:Name="HeroShift" Y="12"/></Border.RenderTransform>
+                <Border.Triggers>
+                    <EventTrigger RoutedEvent="Loaded">
+                        <BeginStoryboard><Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Hero" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.45"/>
+                            <DoubleAnimation Storyboard.TargetName="HeroShift" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.45">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard></BeginStoryboard>
+                    </EventTrigger>
+                </Border.Triggers>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#FF340A13" Offset="0"/>
+                        <GradientStop Color="#FF010003" Offset="0.55"/>
+                        <GradientStop Color="#FF25435D" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="420"/></Grid.ColumnDefinitions>
+                    <!-- Kirara a color, fundida hacia la izquierda -->
+                    <Image Grid.Column="1" Source="pack://application:,,,/kirara-color.jpg" Stretch="UniformToFill" VerticalAlignment="Center">
+                        <Image.OpacityMask>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#00000000" Offset="0"/>
+                                <GradientStop Color="#FF000000" Offset="0.45"/>
+                            </LinearGradientBrush>
+                        </Image.OpacityMask>
+                    </Image>
+                    <Rectangle Grid.Column="1" Height="8" VerticalAlignment="Bottom" Margin="40,0,20,14" Opacity="0.8">
+                        <Rectangle.Fill>
+                            <DrawingBrush TileMode="Tile" Viewport="0,0,14,8" ViewportUnits="Absolute" Stretch="None">
+                                <DrawingBrush.Drawing><GeometryDrawing Brush="{StaticResource Ice}" Geometry="M0,8 L7,0 L14,8 Z"/></DrawingBrush.Drawing>
+                            </DrawingBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+                    <StackPanel VerticalAlignment="Center" Margin="30,0,0,0">
+                        <TextBlock Text="✦  ✧  ✦" Foreground="{StaticResource Crimson}" FontSize="14" Margin="0,0,0,6"/>
+                        <TextBlock x:Name="Greeting" FontFamily="{StaticResource Display}" FontSize="40" Foreground="{StaticResource Ice}"/>
+                        <TextBlock x:Name="HeroLine" Foreground="{StaticResource Mist}" FontSize="15" Margin="0,4,0,16" TextWrapping="Wrap" MaxWidth="460"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Ordenar Escritorio" Style="{StaticResource Primary}" Click="GoOrder"/>
+                            <Button Content="Ver seguridad" Click="GoSecurity"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
             <WrapPanel>
-                <Border Style="{StaticResource Card}" Width="300">
+                <Border Style="{StaticResource CardLift}" Width="300">
                     <StackPanel>
-                        <TextBlock Text="Seguridad" Style="{StaticResource H2}"/>
+                        <TextBlock Text="SEGURIDAD" Style="{StaticResource H2}"/>
                         <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
-                            <Ellipse x:Name="SecDot" Width="14" Height="14" Margin="0,0,10,0"/>
+                            <Ellipse x:Name="SecDot" Width="12" Height="12" Margin="0,0,10,0"/>
                             <TextBlock x:Name="SecBig" Style="{StaticResource Big}"/>
                         </StackPanel>
                         <TextBlock x:Name="SecText" Style="{StaticResource Dim}"/>
-                        <Button Content="Ver alertas" Margin="0,12,0,0" HorizontalAlignment="Left" Click="GoSecurity"/>
+                        <Button Content="Ver alertas" Margin="0,14,0,0" HorizontalAlignment="Left" Click="GoSecurity"/>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource Card}" Width="300">
+                <Border Style="{StaticResource CardLift}" Width="300">
                     <StackPanel>
-                        <TextBlock Text="Espacio" Style="{StaticResource H2}"/>
+                        <TextBlock Text="ESPACIO" Style="{StaticResource H2}"/>
                         <TextBlock x:Name="SpaceBig" Style="{StaticResource Big}" Margin="0,4,0,8"/>
                         <TextBlock x:Name="SpaceText" Style="{StaticResource Dim}"/>
-                        <Button Content="Ver espacio" Margin="0,12,0,0" HorizontalAlignment="Left" Click="GoSpace"/>
+                        <Button Content="Ver espacio" Margin="0,14,0,0" HorizontalAlignment="Left" Click="GoSpace"/>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource Card}" Width="300">
+                <Border Style="{StaticResource CardLift}" Width="300">
                     <StackPanel>
-                        <TextBlock Text="Por ordenar" Style="{StaticResource H2}"/>
+                        <TextBlock Text="POR ORDENAR" Style="{StaticResource H2}"/>
                         <TextBlock x:Name="OrderBig" Style="{StaticResource Big}" Margin="0,4,0,8"/>
                         <TextBlock x:Name="OrderText" Style="{StaticResource Dim}"/>
-                        <Button Content="Ver propuestas" Margin="0,12,0,0" HorizontalAlignment="Left" Click="GoOrder"/>
+                        <Button Content="Ver propuestas" Margin="0,14,0,0" HorizontalAlignment="Left" Click="GoOrder"/>
                     </StackPanel>
                 </Border>
             </WrapPanel>
-            <Border Style="{StaticResource Card}">
-                <StackPanel>
-                    <TextBlock Text="Cómo trabaja Opticloud" Style="{StaticResource H2}"/>
-                    <TextBlock Style="{StaticResource Dim}" Text="Solo propone: nada se mueve, borra ni cambia sin tu aprobación. Todo queda en Historial con Deshacer, y lo que apruebes borrar va primero a una cuarentena de 30 días. Es 100 % local y no envía nada a internet."/>
-                </StackPanel>
-            </Border>
+            <TextBlock Style="{StaticResource Dim}" Margin="2,4,14,0" FontSize="12"
+                       Text="Opticloud solo propone: nada se mueve, borra ni cambia sin tu aprobación. Todo queda en Historial con Deshacer y lo que borras va primero a una cuarentena de 30 días."/>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

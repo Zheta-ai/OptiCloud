@@ -50,12 +50,13 @@ public partial class App : Application
             if (!first) { _showSignal.Set(); Shutdown(); return; }
         }
 
-        // Margen entre botones heredando el estilo Fluent oscuro (en XAML, BasedOn tomaría el tema clásico).
-        if (TryFindResource(typeof(System.Windows.Controls.Button)) is Style fluentButton)
+        // Tablas con el fondo de la paleta, heredando el estilo Fluent (en XAML, BasedOn tomaría el tema clásico).
+        if (TryFindResource(typeof(System.Windows.Controls.ListView)) is Style fluentList)
         {
-            var s = new Style(typeof(System.Windows.Controls.Button), fluentButton);
-            s.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(0, 0, 8, 0)));
-            Resources[typeof(System.Windows.Controls.Button)] = s;
+            var s = new Style(typeof(System.Windows.Controls.ListView), fluentList);
+            s.Setters.Add(new Setter(System.Windows.Controls.Control.BackgroundProperty, new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(0x55, 0x01, 0x00, 0x03))));
+            s.Setters.Add(new Setter(System.Windows.Controls.Control.BorderBrushProperty, Resources["CardBorder"]));
+            Resources[typeof(System.Windows.Controls.ListView)] = s;
         }
 
         Services.Init(data, config);

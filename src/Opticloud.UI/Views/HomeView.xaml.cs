@@ -18,10 +18,13 @@ public partial class HomeView : UserControl
     {
         if (Services.Db == null) return;
         var h = DateTime.Now.Hour;
-        Greeting.Text = (h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches") + ", Seba.";
+        Greeting.Text = (h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches") + ", Seba";
 
         var store = new SecurityStore(Services.Db);
         var (urg, rev) = store.OpenCounts();
+        HeroLine.Text = urg > 0 ? $"Hay {urg} alerta(s) urgente(s) esperándote."
+                      : rev > 0 ? $"Todo bajo control: {rev} cosa(s) para revisar cuando puedas."
+                      : "Todo en orden. Tu PC está vigilada y nada se mueve sin tu OK.";
         SecDot.Fill = (Brush)Application.Current.Resources[urg > 0 ? "Urgente" : rev > 0 ? "Revisar" : "Ok"];
         SecBig.Text = urg > 0 ? $"{urg} urgente(s)" : rev > 0 ? $"{rev} para revisar" : "Todo en orden";
         SecText.Text = urg + rev == 0

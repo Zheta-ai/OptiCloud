@@ -5,37 +5,137 @@
              ShutdownMode="OnMainWindowClose">
     <Application.Resources>
         <ResourceDictionary>
-            <SolidColorBrush x:Key="Urgente" Color="#E5484D"/>
-            <SolidColorBrush x:Key="Revisar" Color="#F5BE1E"/>
-            <SolidColorBrush x:Key="Info" Color="#5B8DEF"/>
-            <SolidColorBrush x:Key="Ok" Color="#2EBE50"/>
-            <SolidColorBrush x:Key="CardBg" Color="#22FFFFFF"/>
-            <SolidColorBrush x:Key="DimBrush" Color="#A0A0AA"/>
+            <!-- ===== Paleta (la de Seba) ===== -->
+            <Color x:Key="CCrimson">#7D0018</Color>
+            <Color x:Key="CWine">#340A13</Color>
+            <Color x:Key="CVoid">#010003</Color>
+            <Color x:Key="CNavy">#25435D</Color>
+            <Color x:Key="CSteel">#4C6C81</Color>
+            <Color x:Key="CMist">#87A4B5</Color>
+            <Color x:Key="CIce">#B9D3E2</Color>
 
-            <Style x:Key="Card" TargetType="Border">
-                <Setter Property="Background" Value="{StaticResource CardBg}"/>
-                <Setter Property="CornerRadius" Value="8"/>
-                <Setter Property="Padding" Value="16"/>
-                <Setter Property="Margin" Value="0,0,12,12"/>
-            </Style>
+            <SolidColorBrush x:Key="Crimson" Color="{StaticResource CCrimson}"/>
+            <SolidColorBrush x:Key="Wine" Color="{StaticResource CWine}"/>
+            <SolidColorBrush x:Key="Void" Color="{StaticResource CVoid}"/>
+            <SolidColorBrush x:Key="Navy" Color="{StaticResource CNavy}"/>
+            <SolidColorBrush x:Key="Steel" Color="{StaticResource CSteel}"/>
+            <SolidColorBrush x:Key="Mist" Color="{StaticResource CMist}"/>
+            <SolidColorBrush x:Key="Ice" Color="{StaticResource CIce}"/>
+
+            <!-- Semántica: urgente = carmesí, revisar = hielo, info/ok = acero -->
+            <SolidColorBrush x:Key="Urgente" Color="{StaticResource CCrimson}"/>
+            <SolidColorBrush x:Key="Revisar" Color="{StaticResource CIce}"/>
+            <SolidColorBrush x:Key="Info" Color="{StaticResource CSteel}"/>
+            <SolidColorBrush x:Key="Ok" Color="{StaticResource CMist}"/>
+            <SolidColorBrush x:Key="DimBrush" Color="{StaticResource CMist}"/>
+            <SolidColorBrush x:Key="CardBg" Color="#5925435D"/>
+            <SolidColorBrush x:Key="CardBorder" Color="#664C6C81"/>
+
+            <!-- Fondo: vacío con brillo vino abajo a la derecha y azul acero arriba a la izquierda -->
+            <RadialGradientBrush x:Key="AppBackground" Center="0.85,1.05" GradientOrigin="0.85,1.05" RadiusX="0.9" RadiusY="0.8">
+                <GradientStop Color="#7A340A13" Offset="0"/>
+                <GradientStop Color="#00010003" Offset="1"/>
+            </RadialGradientBrush>
+
+            <FontFamily x:Key="Display">Bahnschrift SemiBold Condensed, Bahnschrift, Segoe UI</FontFamily>
+
+            <!-- ===== Tipografía ===== -->
             <Style x:Key="H1" TargetType="TextBlock">
-                <Setter Property="FontSize" Value="22"/>
-                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="FontFamily" Value="{StaticResource Display}"/>
+                <Setter Property="FontSize" Value="30"/>
+                <Setter Property="Foreground" Value="{StaticResource Ice}"/>
                 <Setter Property="Margin" Value="0,0,0,12"/>
             </Style>
             <Style x:Key="H2" TargetType="TextBlock">
-                <Setter Property="FontSize" Value="15"/>
-                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="FontFamily" Value="{StaticResource Display}"/>
+                <Setter Property="FontSize" Value="17"/>
+                <Setter Property="Foreground" Value="{StaticResource Ice}"/>
                 <Setter Property="Margin" Value="0,0,0,6"/>
             </Style>
             <Style x:Key="Dim" TargetType="TextBlock">
-                <Setter Property="Foreground" Value="{StaticResource DimBrush}"/>
+                <Setter Property="Foreground" Value="{StaticResource Mist}"/>
                 <Setter Property="TextWrapping" Value="Wrap"/>
             </Style>
             <Style x:Key="Big" TargetType="TextBlock">
-                <Setter Property="FontSize" Value="28"/>
-                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter Property="FontFamily" Value="{StaticResource Display}"/>
+                <Setter Property="FontSize" Value="32"/>
+                <Setter Property="Foreground" Value="{StaticResource Ice}"/>
             </Style>
+
+            <!-- ===== Tarjeta (un solo estilo) ===== -->
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="Background" Value="{StaticResource CardBg}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource CardBorder}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="10"/>
+                <Setter Property="Padding" Value="18"/>
+                <Setter Property="Margin" Value="0,0,14,14"/>
+                <Setter Property="RenderTransform"><Setter.Value><TranslateTransform/></Setter.Value></Setter>
+            </Style>
+            <!-- Tarjeta con acción: sube 2 px al pasar el ratón -->
+            <Style x:Key="CardLift" TargetType="Border" BasedOn="{StaticResource Card}">
+                <Style.Triggers>
+                    <EventTrigger RoutedEvent="MouseEnter">
+                        <BeginStoryboard><Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.(TranslateTransform.Y)" To="-2" Duration="0:0:0.15"/>
+                        </Storyboard></BeginStoryboard>
+                    </EventTrigger>
+                    <EventTrigger RoutedEvent="MouseLeave">
+                        <BeginStoryboard><Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.(TranslateTransform.Y)" To="0" Duration="0:0:0.15"/>
+                        </Storyboard></BeginStoryboard>
+                    </EventTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <!-- ===== Botones: secundario (por defecto) y principal ===== -->
+            <Style TargetType="Button">
+                <Setter Property="Foreground" Value="{StaticResource Ice}"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderBrush" Value="{StaticResource Steel}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Padding" Value="14,7"/>
+                <Setter Property="Margin" Value="0,0,8,0"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+                <Setter Property="RenderTransform"><Setter.Value><ScaleTransform/></Setter.Value></Setter>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource Navy}"/>
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Mist}"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="0.97" ScaleY="0.97"/></Setter.Value></Setter>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Opacity" Value="0.4"/>
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Ice}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="Background" Value="{StaticResource Crimson}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource Crimson}"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="BorderBrush" Value="{StaticResource Ice}"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
         </ResourceDictionary>
     </Application.Resources>
 </Application>
