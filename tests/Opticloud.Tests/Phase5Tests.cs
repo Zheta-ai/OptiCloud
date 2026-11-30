@@ -26,6 +26,15 @@ public class Phase5Tests
     }
 
     [Fact]
+    public void Solo_los_desinstaladores_de_riot_activan_el_cierre_del_launcher()
+    {
+        Assert.Null(LauncherGuard.Blocking(@"""C:\Program Files\Algo\uninst.exe"" /S"));
+        // Con el comando de Riot solo hay bloqueo si su cliente está abierto; nunca debe fallar ni incluir Vanguard.
+        var r = LauncherGuard.Blocking(@"""C:\Riot Games\Riot Client\RiotClientServices.exe"" --uninstall-product=valorant --uninstall-patchline=live");
+        if (r is { } b) Assert.DoesNotContain(b.Processes, p => p.StartsWith("vg", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
     public void Rot13_de_userassist()
     {
         Assert.Equal(@"{6D809377-6AF0-444B-8957-A3773F02200E}\Brave.exe", UsageSources.Rot13(@"{6Q809377-6NS0-444O-8957-N3773S02200R}\Oenir.rkr"));

@@ -146,13 +146,33 @@ public partial class SpaceView : UserControl
         Games.ItemsSource = games.Select(g => new { G = g, Size = Plan.FormatBytes(g.SizeBytes), Last = Ago(g.LastPlayedUtc) }).ToList();
     }
 
-    private void Uninstall(object s, RoutedEventArgs e)
+    private async void Uninstall(object s, RoutedEventArgs e)
     {
         if (Programs.SelectedItem == null) return;
         var p = (ProgramUsage)Programs.SelectedItem.GetType().GetProperty("P")!.GetValue(Programs.SelectedItem)!;
         if (string.IsNullOrWhiteSpace(p.UninstallCommand)) { MessageBox.Show("Este programa no registró un desinstalador. Usa Configuración > Aplicaciones."); return; }
-        if (MessageBox.Show(Window.GetWindow(this), $"Se abrirá el desinstalador oficial de:\n\n{p.Name}\n\nComando: {p.UninstallCommand}\n\nOpticloud no borra carpetas por su cuenta. ¿Continuar?",
-                "Desinstalar", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        // Algunos launchers (Riot) no dejan desinstalar mientras están abiertos: se avisa en la MISMA confirmación.
+        var blocking = LauncherGuard.Blocking(p.UninstallCommand);
+        var extra = blocking is { } b
+            ? $"\n\nAntes cerraré {b.Launcher}, que está abierto y bloquea la desinstalación ({string.Join(", ", b.Processes)}). Si tienes una partida abierta, se cerrará."
+            : "";
+        if (MessageBox.Show(Window.GetWindow(this), $"Se abrirá el desinstalador oficial de:\n\n{p.Name}\n\nComando: {p.UninstallCommand}{extra}\n\nOpticloud no borra carpetas por su cuenta. ¿Continuar?",
+                "Desinstalar", MessageBoxButton.YesNo, blocking != null ? MessageBoxImage.Warning : MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (blocking is { } bl)
+        {
+            UninstallBtn.IsEnabled = false;
+            UninstallBtn.Content = "Cerrando " + bl.Launcher + "…";
+            await Task.Run(() => LauncherGuard.Close(bl.Processes));
+            await Task.Delay(1500); // margen para que liberen sus archivos
+            UninstallBtn.Content = "Desinstalar seleccionado…";
+            UninstallBtn.IsEnabled = true;
+            if (LauncherGuard.Blocking(p.UninstallCommand) is { } still)
+            {
+                MessageBox.Show(Window.GetWindow(this), $"No pude cerrar del todo {still.Launcher} ({string.Join(", ", still.Processes)}). Ciérralo desde su icono en la bandeja y vuelve a intentarlo.",
+                    "Desinstalar", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+        }
         var cmd = Environment.ExpandEnvironmentVariables(p.UninstallCommand.Trim());
         string exe, args;
         if (cmd.StartsWith('"')) { var end = cmd.IndexOf('"', 1); exe = cmd[1..end]; args = cmd[(end + 1)..].Trim(); }

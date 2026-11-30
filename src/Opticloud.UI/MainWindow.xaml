@@ -1,4 +1,4 @@
-﻿<Window x:Class="Opticloud.UI.MainWindow"
+<Window x:Class="Opticloud.UI.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:v="clr-namespace:Opticloud.UI.Views"
@@ -14,7 +14,7 @@
         </DrawingBrush>
 
         <!-- Navegación lateral: texto condensado en mayúsculas, barra carmesí y ✦ en la sección activa -->
-        <Style TargetType="TabItem">
+        <Style x:Key="NavItem" TargetType="TabItem">
             <Setter Property="Foreground" Value="{StaticResource Mist}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
@@ -48,7 +48,7 @@
             </Setter>
         </Style>
 
-        <Style TargetType="TabControl">
+        <Style x:Key="NavTabs" TargetType="TabControl">
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabControl">
@@ -95,7 +95,7 @@
             </Setter>
         </Style>
     </Window.Resources>
-    <TabControl x:Name="Tabs" TabStripPlacement="Left">
+    <TabControl x:Name="Tabs" TabStripPlacement="Left" Style="{StaticResource NavTabs}" ItemContainerStyle="{StaticResource NavItem}">
         <TabItem Header="Inicio" Tag="inicio"><v:HomeView x:Name="Home"/></TabItem>
         <TabItem Header="Seguridad" Tag="seguridad"><v:SecurityView x:Name="Security"/></TabItem>
         <TabItem Header="Orden" Tag="orden"><v:OrderView x:Name="Order"/></TabItem>
