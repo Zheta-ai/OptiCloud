@@ -14,9 +14,13 @@ public partial class MainWindow : Window
         if (Services.ConfigError != null)
             Loaded += (_, _) => MessageBox.Show(this, "config.toml tiene un error y se usan los valores por defecto:\n\n" + Services.ConfigError, "Opticloud", MessageBoxButton.OK, MessageBoxImage.Warning);
         if (tab != null) GoTo(tab);
+        Loaded += (_, _) => PlayOpenAnimation();
+        StateChanged += (_, _) => UpdateMaxState();
+        TitleSection.Text = "· " + ((Tabs.SelectedItem as TabItem)?.Header as string ?? "");
         Tabs.SelectionChanged += (s, e) =>
         {
             if (e.Source != Tabs) return;
+            TitleSection.Text = "· " + ((Tabs.SelectedItem as TabItem)?.Header as string ?? "");
             switch ((Tabs.SelectedItem as TabItem)?.Tag as string)
             {
                 case "inicio": Home.Refresh(); break;
@@ -25,6 +29,29 @@ public partial class MainWindow : Window
             }
         };
     }
+
+    /// <summary>Al abrir: fundido + zoom suave de 97 % a 100 % (una sola vez).</summary>
+    private void PlayOpenAnimation()
+    {
+        var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
+        var d = TimeSpan.FromMilliseconds(420);
+        Root.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(320)));
+        RootScale.BeginAnimation(ScaleTransform.ScaleXProperty, new System.Windows.Media.Animation.DoubleAnimation(0.97, 1, d) { EasingFunction = ease });
+        RootScale.BeginAnimation(ScaleTransform.ScaleYProperty, new System.Windows.Media.Animation.DoubleAnimation(0.97, 1, d) { EasingFunction = ease });
+    }
+
+    private void UpdateMaxState()
+    {
+        var max = WindowState == WindowState.Maximized;
+        MaxBtn.Content = max ? "" : ""; // restaurar / maximizar
+        MaxBtn.ToolTip = max ? "Restaurar" : "Maximizar";
+        // Maximizada sin marco del sistema, Windows recorta unos píxeles en cada borde: se compensa.
+        Root.Margin = max ? new Thickness(7) : new Thickness(0);
+    }
+
+    private void MinimizeClick(object s, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+    private void MaximizeClick(object s, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+    private void CloseClick(object s, RoutedEventArgs e) => Close();
 
     public void GoTo(string tag)
     {

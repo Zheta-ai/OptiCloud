@@ -5,7 +5,52 @@
         Title="Opticloud" Width="1240" Height="800" MinWidth="980" MinHeight="620"
         Icon="pack://application:,,,/opticloud.ico" Background="{StaticResource Void}"
         WindowStartupLocation="CenterScreen">
+    <!-- Barra de título propia: el contenido ocupa toda la ventana; arrastrar, doble clic y ajuste a bordes siguen funcionando -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
     <Window.Resources>
+        <!-- Botones de la barra de título -->
+        <Style x:Key="CaptionButton" TargetType="Button">
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Foreground" Value="{StaticResource Mist}"/>
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent">
+                            <TextBlock Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Navy}"/>
+                                <Setter Property="Foreground" Value="{StaticResource Ice}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CloseButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent">
+                            <TextBlock Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Crimson}"/>
+                                <Setter Property="Foreground" Value="{StaticResource Ice}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <!-- Franja de tachas (choker): triángulos repetidos -->
         <DrawingBrush x:Key="Studs" TileMode="Tile" Viewport="0,0,14,8" ViewportUnits="Absolute" Stretch="None">
             <DrawingBrush.Drawing>
@@ -95,7 +140,34 @@
             </Setter>
         </Style>
     </Window.Resources>
-    <TabControl x:Name="Tabs" TabStripPlacement="Left" Style="{StaticResource NavTabs}" ItemContainerStyle="{StaticResource NavItem}">
+    <Grid x:Name="Root" Opacity="0" RenderTransformOrigin="0.5,0.5">
+        <Grid.RenderTransform><ScaleTransform x:Name="RootScale" ScaleX="0.97" ScaleY="0.97"/></Grid.RenderTransform>
+        <Grid.RowDefinitions><RowDefinition Height="40"/><RowDefinition/></Grid.RowDefinitions>
+        <!-- Barra de título -->
+        <Border BorderBrush="{StaticResource Wine}" BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#FF010003" Offset="0"/>
+                    <GradientStop Color="#FF340A13" Offset="0.5"/>
+                    <GradientStop Color="#FF010003" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Grid>
+                <Rectangle Height="6" VerticalAlignment="Bottom" Fill="{StaticResource Studs}" Opacity="0.22" Margin="0,0,0,1"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <Image Source="pack://application:,,,/opticloud.ico" Width="20" Height="20" Margin="0,0,10,0"/>
+                    <TextBlock Text="OPTICLOUD" FontFamily="{StaticResource Display}" FontSize="16" Foreground="{StaticResource Ice}" VerticalAlignment="Center"/>
+                    <TextBlock Text="  ✦" Foreground="{StaticResource Crimson}" FontSize="12" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TitleSection" Foreground="{StaticResource Mist}" FontSize="12" Margin="12,1,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="MinimizeClick" ToolTip="Minimizar"/>
+                    <Button x:Name="MaxBtn" Style="{StaticResource CaptionButton}" Content="&#xE922;" Click="MaximizeClick" ToolTip="Maximizar"/>
+                    <Button Style="{StaticResource CloseButton}" Content="&#xE8BB;" Click="CloseClick" ToolTip="Cerrar"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    <TabControl x:Name="Tabs" Grid.Row="1" TabStripPlacement="Left" Style="{StaticResource NavTabs}" ItemContainerStyle="{StaticResource NavItem}">
         <TabItem Header="Inicio" Tag="inicio"><v:HomeView x:Name="Home"/></TabItem>
         <TabItem Header="Seguridad" Tag="seguridad"><v:SecurityView x:Name="Security"/></TabItem>
         <TabItem Header="Orden" Tag="orden"><v:OrderView x:Name="Order"/></TabItem>
@@ -104,4 +176,5 @@
         <TabItem Header="Historial" Tag="historial"><v:HistoryView x:Name="History"/></TabItem>
         <TabItem Header="Ajustes" Tag="ajustes"><v:SettingsView x:Name="Settings"/></TabItem>
     </TabControl>
+    </Grid>
 </Window>
