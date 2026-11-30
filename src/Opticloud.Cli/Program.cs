@@ -171,6 +171,51 @@ switch (args[0])
         foreach (var n in plan.Notes) Console.WriteLine("nota: " + n);
         return 0;
     }
+    case "bandeja":
+    case "aplicar":
+    {
+        // bandeja <carpeta>                      → lista numerada de propuestas (simulación, no toca nada)
+        // aplicar <carpeta> <n1,n2,...|regla:x>  → ejecuta SOLO lo indicado, con historial y deshacer en la BD real
+        var cfg = ConfigLoader.Load(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Opticloud\config.toml")).Config;
+        if (ProcessProbe.IsReaperRunning()) { Console.WriteLine("REAPER está abierto: ciérralo antes de ordenar."); return 2; }
+        var inbox = Opticloud.Core.Util.PathUtil.Normalize(args[1]);
+        var loose = cfg.Orden.BandejasEntrada.Concat([@"%USERPROFILE%\Documents", @"%USERPROFILE%\Music"]).Select(Opticloud.Core.Util.PathUtil.Normalize);
+        List<ReaperUnit> Units() => ReaperAnalyzer.FindUnits(cfg.Indice.CarpetasMusica.Concat(cfg.Orden.BandejasEntrada).Concat(cfg.Indice.CarpetasVigiladas)
+            .Select(Opticloud.Core.Util.PathUtil.Normalize).Distinct(StringComparer.OrdinalIgnoreCase).Where(Directory.Exists), loose, f => f.Contains(".opticloud-cuarentena", StringComparison.OrdinalIgnoreCase));
+        var zones = Opticloud.Core.Zones.ZoneGuard.CreateDefault(cfg, AppContext.BaseDirectory);
+        var plan = new Opticloud.Core.Rules.InboxRulesEngine(cfg.Orden, zones, new RegistryInstalledPrograms(), Units(), ProcessProbe.IsReaperRunning).Simulate(inbox);
+        var list = plan.Actions.OrderBy(a => a.RuleId).ThenBy(a => a.Source).ToList();
+        if (args[0] == "bandeja")
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                var a = list[i];
+                Console.WriteLine($"{i + 1,3}. [{a.RuleId}] {Path.GetFileName(a.Source.TrimEnd('\\'))} ({Plan.FormatBytes(a.SizeBytes)}) → {a.Destination ?? (a.Kind == ActionKind.Quarantine ? "cuarentena" : "solo aviso")} · {a.Reason}");
+            }
+            foreach (var n in plan.Notes) Console.WriteLine("nota: " + n);
+            return 0;
+        }
+        var sel = args[2].StartsWith("regla:")
+            ? list.Where(a => args[2][6..].Split(',').Contains(a.RuleId)).ToList()
+            : args[2].Split(',').Select(s => list[int.Parse(s) - 1]).ToList();
+        var dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Opticloud");
+        using var db = new OpticloudDb(Path.Combine(dataDir, "opticloud.db"));
+        var loc = CleanupLocations.ForCurrentUser();
+        var exec = new Opticloud.Core.Actions.ActionExecutor(db, new Opticloud.Core.Actions.ExecutorContext
+        {
+            Zones = Opticloud.Core.Zones.ZoneGuard.CreateDefault(cfg, AppContext.BaseDirectory, dataDir),
+            ReaperUnits = Units,
+            IsReaperRunning = ProcessProbe.IsReaperRunning,
+            MusicRoots = cfg.Indice.CarpetasMusica.Select(Opticloud.Core.Util.PathUtil.Normalize).ToList(),
+            RegenerableRoots = new[] { loc.UserTemp, loc.CrashDumps }.Concat(loc.ShaderCaches.Select(x => x.Path)).ToList(),
+            QuarantineDays = cfg.Cuarentena.Dias,
+            UseRecycleBin = cfg.Cuarentena.UsarPapelera,
+        });
+        var r = exec.Execute($"Fase 7 · {Path.GetFileName(inbox)} · {args[2]}", sel);
+        Console.WriteLine($"Lote {r.BatchId}: hechas {r.Done}, omitidas {r.Skipped}, fallidas {r.Failed}; a cuarentena {Plan.FormatBytes(r.BytesToQuarantine)}");
+        foreach (var m in r.Messages) Console.WriteLine("  " + m);
+        return 0;
+    }
     case "papelera":
     {
         var ok = RecycleBin.TryQuery(out var b, out var n);
